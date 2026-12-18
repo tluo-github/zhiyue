@@ -1,6 +1,6 @@
 [package]
 name = "zhiyue"
-version = "0.2.2"
+version = "0.2.3"
 description = "Zhiyue — Minimal, free & offline Markdown reader inspired by Typora"
 authors = ["Zhiyue"]
 edition = "2021"
