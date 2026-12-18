@@ -109,6 +109,10 @@ final class AppRouter {
         readerWindows.removeAll { $0.id == id }
     }
 
+    func isRegistered(_ id: UUID) -> Bool {
+        readerWindows.contains { $0.id == id }
+    }
+
     var hasUnsavedDocuments: Bool {
         readerWindows.contains { $0.document?.isDirty == true }
     }

@@ -34,9 +34,23 @@ struct WindowActions: Equatable {
 
 /// Weak handle to the NSWindow hosting a reader view.
 final class WindowReference {
-    weak var window: NSWindow?
+    weak var window: NSWindow? {
+        didSet {
+            // 新窗口先保持透明，直到确定它要显示文档还是欢迎页（见 ReaderWindowView.revealOrClose）。
+            if let window, window !== oldValue, !isRevealed {
+                window.alphaValue = 0
+            }
+        }
+    }
     /// Retained here because NSWindow holds its delegate weakly.
     let closeGuard = WindowCloseGuard()
+    private(set) var isRevealed = false
+
+    func reveal() {
+        guard !isRevealed else { return }
+        isRevealed = true
+        window?.alphaValue = 1
+    }
 
     func bringToFront() {
         guard let window else { return }
@@ -53,7 +67,13 @@ private struct WindowChromeSync: NSViewRepresentable {
     let windowRef: WindowReference
 
     func makeNSView(context: Context) -> NSView {
-        let view = NSView()
+        let view = AttachObservingView()
+        // 挂上窗口的当下同步拿到 NSWindow，赶在窗口第一次上屏前把它设为透明。
+        view.onAttach = { [windowRef] window in
+            if windowRef.window !== window {
+                windowRef.window = window
+            }
+        }
         DispatchQueue.main.async {
             apply(to: view.window)
         }
@@ -79,6 +99,15 @@ private struct WindowChromeSync: NSViewRepresentable {
         if window.isDocumentEdited != isDocumentEdited {
             window.isDocumentEdited = isDocumentEdited
         }
+    }
+}
+
+private final class AttachObservingView: NSView {
+    var onAttach: ((NSWindow) -> Void)?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let window { onAttach?(window) }
     }
 }
 
@@ -329,9 +358,14 @@ struct ReaderWindowView: View {
                 // The original payload can outlive the file currently displayed in a reader.
                 openWindow(id: "reader", value: WindowPayload(url: url, instanceID: UUID()))
             }
-            if !document.hasDocument {
-                closeIfRedundant()
+            if document.hasDocument {
+                windowRef.reveal()
+            } else {
+                revealOrClose()
             }
+        }
+        .onChange(of: document.hasDocument) { hasDocument in
+            if hasDocument { windowRef.reveal() }
         }
         .onDisappear {
             router.unregisterWindow(windowID)
@@ -523,17 +557,21 @@ struct ReaderWindowView: View {
         return false
     }
 
-    /// During launch SwiftUI may create more than one window (default window, restored
-    /// windows, a window for the Finder open event) in an unpredictable order. A welcome
-    /// window next to a window that already shows a document is never wanted, so close it.
-    /// The delay lets SwiftUI's short-lived placeholder views disappear first, and lets a
-    /// pending open event fill this window instead.
-    private func closeIfRedundant() {
+    /// SwiftUI 会为 Finder 的每次「打开」先建一个空窗口，几十毫秒后才把文件交给它的
+    /// onOpenURL（文件已打开时则转去旧窗口）；启动时还可能多出默认窗口、恢复的窗口。
+    /// 所以空窗口先透明待命：期间被填上文档就立即显示（见 onChange），到时仍是空的——
+    /// 旁边已有文档窗口就悄悄关掉，否则才显示欢迎页。避免欢迎页一闪而过。
+    private func revealOrClose() {
         let id = windowID
         let ref = windowRef
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            guard router.shouldCloseWelcomeWindow(id) else { return }
-            ref.window?.close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            // 已显示，或这只是 SwiftUI 已丢弃的占位视图，都不再处理。
+            guard !ref.isRevealed, router.isRegistered(id) else { return }
+            if router.shouldCloseWelcomeWindow(id) {
+                ref.window?.close()
+            } else {
+                ref.reveal()
+            }
         }
     }
 
