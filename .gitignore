@@ -4,5 +4,5 @@ dist/
 Zhiyue.xcodeproj/
 xcuserdata/
 *.xcuserstate
-windows/src/web/
-windows/src-tauri/target/
+windows/bin/
+windows/obj/

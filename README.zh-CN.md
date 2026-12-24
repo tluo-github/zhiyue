@@ -10,7 +10,7 @@ Zhiyue 专注于纯粹舒适的本地 Markdown 阅读体验——无账号、无
 
 ## 核心特性
 
-- **原生极致轻量**：macOS 端采用纯 SwiftUI + WebKit（仅 ~2.5 MB），Windows 端采用 Tauri v2 + 系统 WebView2（安装包仅 ~2.2 MB），启动秒开、零网络依赖
+- **原生极致轻量**：macOS 端采用纯 SwiftUI + WebKit（仅 ~2.5 MB），Windows 端采用 WinUI 3 + 系统 WebView2（安装包 ~18 MB），启动秒开、零网络依赖
 - **Finder 空格预览（macOS）**：内置原生 `ZhiyueQuickLook` 扩展，在访达中选中任意 `.md` 文件按空格键即可毫秒级预览完整排版与代码高亮
 - **5 套 Typora 风格排版主题**：**GitHub（跟随系统浅/深色）**、**GitHub Light**、**Night**、**Newsprint**、**Vue**，标题栏与正文无缝融合
 - **离线 Highlight.js 语法高亮**：内置 35+ 常用编程语言离线高亮、语言标签与一键复制代码
@@ -38,17 +38,17 @@ brew install --cask zhiyue
 
 - **macOS (Apple Silicon)**：`Zhiyue-<version>-arm64.dmg`
 - **macOS (Intel)**：`Zhiyue-<version>-x86_64.dmg`
-- **Windows 安装版**（自动注册 `.md` 文件关联，无需管理员权限）：`Zhiyue_<version>_x64-setup.exe` 或 `.msi`
-- **Windows 免安装便携版**（单文件直接运行）：`Zhiyue-portable-x64.exe`
+- **Windows 安装版**（为 `.md` 文件添加“打开方式”，无需管理员权限）：`Zhiyue_<version>_x64-setup.exe`
+- **Windows 免安装便携版**（解压后运行 `Zhiyue.exe`）：`Zhiyue_<version>_x64-portable.zip`
 
 ## 快捷键
 
 | 操作 | macOS | Windows |
 | :--- | :--- | :--- |
 | 打开 Markdown 文件 | `⌘O` | `Ctrl+O` |
-| 新建 Markdown 文件（进入编辑模式） | `⌘N` | — |
-| 切换编辑模式 | `⌘E` | — |
-| 保存 / 另存为 | `⌘S` / `⇧⌘S` | — |
+| 新建 Markdown 文件（进入编辑模式） | `⌘N` | `Ctrl+N` |
+| 切换编辑模式 | `⌘E` | `Ctrl+E` |
+| 保存 / 另存为 | `⌘S` / `⇧⌘S` | `Ctrl+S` / `Ctrl+Shift+S` |
 | 显示/隐藏目录大纲 | `⇧⌘O` | `Ctrl+Shift+O` |
 | 文内查找 / 下一个 / 上一个 | `⌘F` / `⌘G` / `⇧⌘G` | `Ctrl+F` / `F3` / `Shift+F3` |
 | 显示/隐藏 Front Matter | `⇧⌘M` | `Ctrl+Shift+M` |
@@ -62,8 +62,8 @@ brew install --cask zhiyue
 
 - `shared/web/`：macOS 与 Windows 100% 共享的离线排版与语法高亮引擎（`markdown-it`、`Highlight.js`、`themes.css`、`renderer.js`）
 - `Zhiyue/` & `ZhiyueQuickLook/`：原生 macOS SwiftUI 应用与 Finder 空格 Quick Look 扩展
-- `windows/`：基于 Tauri v2（Rust + WebView2）的轻量 Windows 客户端
-- `.github/workflows/build-windows.yml`：GitHub Actions 自动云编译 Windows NSIS / MSI / 便携版 `.exe`
+- `windows/`：原生 Windows 应用（WinUI 3 / C#，编译为原生代码），正文由 WebView2 渲染
+- `.github/workflows/build-windows.yml`：GitHub Actions 自动云编译 Windows 安装包与便携版 zip
 
 ## 从源码构建
 
@@ -79,9 +79,9 @@ brew install --cask zhiyue
 
 ### Windows
 
-需安装 Rust stable、Node.js 与 `@tauri-apps/cli@2`：
+需安装 .NET 10 SDK 与 Visual Studio C++ 生成工具：
 
-```bash
-./scripts/sync-windows-web.sh
-cd windows && tauri build
+```powershell
+.\scripts\build-windows.ps1            # 构建安装包与便携版 zip，输出到 dist/
+.\scripts\build-windows.ps1 -Install   # 同时安装到当前用户
 ```

@@ -5,7 +5,7 @@
 //      swift scripts/generate_moon_icon.swift --candidates ~/Documents/海印/zhiyue/shots/T62
 //   2. 仅替换 macOS AppIcon 全部尺寸：
 //      swift scripts/generate_moon_icon.swift --apply b [仓库根目录]
-//   3. 一次性替换全仓库全部图标（macOS AppIcon + docs/icon.png + Windows Tauri 图标与网页图标）：
+//   3. 一次性替换全仓库全部图标（macOS AppIcon + docs/icon.png + Windows 应用图标）：
 //      swift scripts/generate_moon_icon.swift --apply-all b [仓库根目录]
 
 import AppKit
@@ -775,7 +775,7 @@ func buildWindowsICO(from masterImage: NSImage) -> Data {
     return icoData
 }
 
-/// 生成文档图标、Windows Tauri 图标（PNG + 多分辨率 ICO）与 Windows 网页图标
+/// 生成文档图标与 Windows 应用图标（多分辨率 ICO + 欢迎页 PNG）
 func applyToDocsAndWindows(style: MoonStyle, rootDir: URL) throws {
     let masterRep = renderIcon(style: style)
     let masterImage = NSImage(size: NSSize(width: canvasSize, height: canvasSize))
@@ -788,30 +788,12 @@ func applyToDocsAndWindows(style: MoonStyle, rootDir: URL) throws {
     try savePNG(resize(masterImage, pixels: 512), to: docsIconURL)
     print("已生成文档图标 \(docsIconURL.path) (512×512)")
 
-    // 2. Windows Tauri 图标（PNG + 多分辨率 ICO）
-    let winIconsDir = rootDir.appendingPathComponent("windows/src-tauri/icons")
-    try FileManager.default.createDirectory(at: winIconsDir, withIntermediateDirectories: true)
-
-    let winPngSpecs: [(filename: String, pixels: Int)] = [
-        ("32x32.png", 32),
-        ("128x128.png", 128),
-        ("128x128@2x.png", 256),
-        ("icon.png", 512)
-    ]
-    for spec in winPngSpecs {
-        try savePNG(resize(masterImage, pixels: spec.pixels), to: winIconsDir.appendingPathComponent(spec.filename))
-    }
-
-    let icoURL = winIconsDir.appendingPathComponent("icon.ico")
-    try buildWindowsICO(from: masterImage).write(to: icoURL)
-    print("已生成 Windows Tauri 图标（4 个 PNG + 多分辨率 ICO）到 \(winIconsDir.path)")
-
-    // 3. Windows 网页欢迎页与 favicon 图标（256×256）
-    let winWebDir = rootDir.appendingPathComponent("windows/src")
-    try FileManager.default.createDirectory(at: winWebDir, withIntermediateDirectories: true)
-    let winWebIconURL = winWebDir.appendingPathComponent("icon.png")
-    try savePNG(resize(masterImage, pixels: 256), to: winWebIconURL)
-    print("已生成 Windows 网页图标 \(winWebIconURL.path) (256×256)")
+    // 2. Windows 应用图标（多分辨率 ICO + 欢迎页与关于页用的 256×256 PNG）
+    let winAssetsDir = rootDir.appendingPathComponent("windows/Assets")
+    try FileManager.default.createDirectory(at: winAssetsDir, withIntermediateDirectories: true)
+    try buildWindowsICO(from: masterImage).write(to: winAssetsDir.appendingPathComponent("icon.ico"))
+    try savePNG(resize(masterImage, pixels: 256), to: winAssetsDir.appendingPathComponent("icon.png"))
+    print("已生成 Windows 应用图标（ICO + PNG）到 \(winAssetsDir.path)")
 }
 
 // MARK: - CLI 入口

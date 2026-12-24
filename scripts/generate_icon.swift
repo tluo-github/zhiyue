@@ -1,6 +1,6 @@
 #!/usr/bin/env swift
 // 统一图标生成入口：调用 scripts/generate_moon_icon.swift 按定稿方案 B（白底「抱月含光」）
-// 生成 macOS AppIcon、docs/icon.png 以及 Windows Tauri / 网页图标。
+// 生成 macOS AppIcon、docs/icon.png 以及 Windows 应用图标。
 // 用法：swift scripts/generate_icon.swift [仓库根目录]
 
 import Foundation
