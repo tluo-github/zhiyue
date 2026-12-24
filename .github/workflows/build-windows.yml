@@ -5,6 +5,12 @@ on:
     branches: [main, master]
     tags:
       - "v*"
+  pull_request:
+    paths:
+      - ".github/workflows/build-windows.yml"
+      - "scripts/build-windows.ps1"
+      - "shared/**"
+      - "windows/**"
   workflow_dispatch:
 
 permissions:
