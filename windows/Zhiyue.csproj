@@ -44,6 +44,6 @@
     <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The renderer is shared with the macOS app: linked, never copied into this folder. -->
     <Content Include="..\shared\web\**" LinkBase="web" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\shared\Sample.md" Link="Sample.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Sample.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
