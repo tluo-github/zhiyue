@@ -10,7 +10,7 @@ Zhiyue focuses purely on comfortable, distraction-free local Markdown reading �
 
 ## Features
 
-- **Native & Lightweight**: Pure SwiftUI + WebKit on macOS (~2.5 MB) and Tauri v2 + WebView2 on Windows (~2.2 MB installer), with instant launch and zero network access
+- **Native & Lightweight**: Pure SwiftUI + WebKit on macOS (~2.5 MB) and WinUI 3 + WebView2 on Windows (~18 MB installer), with instant launch and zero network access
 - **Finder Quick Look (macOS)**: Built-in `ZhiyueQuickLook` extension — press Spacebar on any `.md` file in Finder for an instant formatted preview with syntax highlighting
 - **5 Typora-Inspired Themes**: **GitHub (Auto Light/Dark)**, **GitHub Light**, **Night**, **Newsprint**, and **Vue** — with seamless window chrome and custom scrollbars
 - **Offline Highlight.js Syntax Highlighting**: 35+ languages bundled offline with language badge and one-click code copy
@@ -38,17 +38,17 @@ Download from [GitHub Releases](https://github.com/tluo-github/zhiyue/releases/l
 
 - **macOS (Apple Silicon)**: `Zhiyue-<version>-arm64.dmg`
 - **macOS (Intel)**: `Zhiyue-<version>-x86_64.dmg`
-- **Windows Installer** (auto-registers `.md` file association, no admin required): `Zhiyue_<version>_x64-setup.exe` or `.msi`
-- **Windows Portable** (single-file, no installation): `Zhiyue-portable-x64.exe`
+- **Windows Installer** (adds Zhiyue to “Open with” for `.md` files, no admin required): `Zhiyue_<version>_x64-setup.exe`
+- **Windows Portable** (unzip and run `Zhiyue.exe`): `Zhiyue_<version>_x64-portable.zip`
 
 ## Shortcuts
 
 | Action | macOS | Windows |
 | :--- | :--- | :--- |
 | Open Markdown file | `⌘O` | `Ctrl+O` |
-| New Markdown file (edit mode) | `⌘N` | — |
-| Toggle edit mode | `⌘E` | — |
-| Save / Save As | `⌘S` / `⇧⌘S` | — |
+| New Markdown file (edit mode) | `⌘N` | `Ctrl+N` |
+| Toggle edit mode | `⌘E` | `Ctrl+E` |
+| Save / Save As | `⌘S` / `⇧⌘S` | `Ctrl+S` / `Ctrl+Shift+S` |
 | Toggle Outline (TOC) | `⇧⌘O` | `Ctrl+Shift+O` |
 | Find in document | `⌘F` / `⌘G` / `⇧⌘G` | `Ctrl+F` / `F3` / `Shift+F3` |
 | Show / Hide Front Matter | `⇧⌘M` | `Ctrl+Shift+M` |
@@ -62,8 +62,8 @@ Download from [GitHub Releases](https://github.com/tluo-github/zhiyue/releases/l
 
 - `shared/web/`: Single-source offline rendering engine (`markdown-it`, `Highlight.js`, `themes.css`, `renderer.js`) shared 100% by macOS and Windows
 - `Zhiyue/` & `ZhiyueQuickLook/`: Native macOS SwiftUI app + Finder Quick Look extension
-- `windows/`: Lightweight Windows Tauri v2 (Rust + WebView2) app
-- `.github/workflows/build-windows.yml`: Automated Windows NSIS / MSI / Portable `.exe` builds via GitHub Actions
+- `windows/`: Native Windows app (WinUI 3 / C#, compiled to native code) with WebView2
+- `.github/workflows/build-windows.yml`: Automated Windows installer and portable zip builds via GitHub Actions
 
 ## Build from Source
 
@@ -79,9 +79,9 @@ Requires Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ### Windows
 
-Requires Rust stable, Node.js, and `@tauri-apps/cli@2`:
+Requires the .NET 10 SDK and the Visual Studio C++ build tools:
 
-```bash
-./scripts/sync-windows-web.sh
-cd windows && tauri build
+```powershell
+.\scripts\build-windows.ps1            # Build the installer and portable zip into dist/
+.\scripts\build-windows.ps1 -Install   # Also install it for the current user
 ```

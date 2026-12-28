@@ -685,7 +685,7 @@
     });
   }
 
-  // Public API invoked from Host (Swift WKWebView or Windows Tauri)
+  // Public API invoked from Host (Swift WKWebView or Windows WebView2)
   window.Zhiyue = {
     render(payload) {
       const savedScrollY = payload.preserveScroll ? getScrollY() : 0;

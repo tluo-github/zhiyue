@@ -10,7 +10,7 @@ Zhiyue는 오직 쾌적한 로컬 Markdown 읽기에만 집중합니다. 계정 
 
 ## 주요 기능
 
-- **네이티브 & 초경량**: macOS는 순수 SwiftUI + WebKit(약 2.5 MB), Windows는 Tauri v2 + WebView2(설치 파일 약 2.2 MB)로 빠른 실행과 완전 오프라인 동작 지원
+- **네이티브 & 초경량**: macOS는 순수 SwiftUI + WebKit(약 2.5 MB), Windows는 WinUI 3 + WebView2(설치 파일 약 18 MB)로 빠른 실행과 완전 오프라인 동작 지원
 - **Finder Quick Look 지원 (macOS)**: `ZhiyueQuickLook` 확장 내장 — Finder에서 `.md` 파일을 선택하고 스페이스바를 누르면 문법 강조가 적용된 미리보기를 즉시 확인
 - **5가지 Typora 스타일 테마**: **GitHub(자동 라이트/다크)**, **GitHub Light**, **Night**, **Newsprint**, **Vue** — 창 제목 표시줄과 자연스럽게 통합
 - **오프라인 Highlight.js 문법 강조**: 35개 이상 언어 오프라인 내장, 언어 배지 표시 및 원클릭 코드 복사 지원
@@ -38,17 +38,17 @@ brew install --cask zhiyue
 
 - **macOS (Apple Silicon)**: `Zhiyue-<version>-arm64.dmg`
 - **macOS (Intel)**: `Zhiyue-<version>-x86_64.dmg`
-- **Windows 설치 버전** (`.md` 파일 연결 자동 등록, 관리자 권한 불필요): `Zhiyue_<version>_x64-setup.exe` 또는 `.msi`
-- **Windows 포터블 버전** (설치 없이 바로 실행): `Zhiyue-portable-x64.exe`
+- **Windows 설치 버전** (`.md` 파일의 "연결 프로그램"에 추가, 관리자 권한 불필요): `Zhiyue_<version>_x64-setup.exe`
+- **Windows 포터블 버전** (압축을 풀고 `Zhiyue.exe` 실행): `Zhiyue_<version>_x64-portable.zip`
 
 ## 단축키
 
 | 기능 | macOS | Windows |
 | :--- | :--- | :--- |
 | Markdown 파일 열기 | `⌘O` | `Ctrl+O` |
-| 새 Markdown 파일 (편집 모드) | `⌘N` | — |
-| 편집 모드 토글 | `⌘E` | — |
-| 저장 / 다른 이름으로 저장 | `⌘S` / `⇧⌘S` | — |
+| 새 Markdown 파일 (편집 모드) | `⌘N` | `Ctrl+N` |
+| 편집 모드 토글 | `⌘E` | `Ctrl+E` |
+| 저장 / 다른 이름으로 저장 | `⌘S` / `⇧⌘S` | `Ctrl+S` / `Ctrl+Shift+S` |
 | 목차(TOC) 토글 | `⇧⌘O` | `Ctrl+Shift+O` |
 | 문서 내 찾기 / 다음 / 이전 | `⌘F` / `⌘G` / `⇧⌘G` | `Ctrl+F` / `F3` / `Shift+F3` |
 | Front Matter 표시/숨기기 | `⇧⌘M` | `Ctrl+Shift+M` |
@@ -62,8 +62,8 @@ brew install --cask zhiyue
 
 - `shared/web/`: macOS와 Windows가 100% 공유하는 오프라인 렌더링 엔진 (`markdown-it`, `Highlight.js`, `themes.css`, `renderer.js`)
 - `Zhiyue/` & `ZhiyueQuickLook/`: 네이티브 macOS SwiftUI 앱 및 Finder Quick Look 확장
-- `windows/`: Tauri v2(Rust + WebView2) 기반 경량 Windows 앱
-- `.github/workflows/build-windows.yml`: GitHub Actions 기반 Windows NSIS / MSI / 포터블 EXE 자동 빌드
+- `windows/`: 네이티브 Windows 앱(WinUI 3 / C#, 네이티브 코드로 컴파일), 본문은 WebView2로 렌더링
+- `.github/workflows/build-windows.yml`: GitHub Actions 기반 Windows 설치 파일 / 포터블 zip 자동 빌드
 
 ## 소스에서 빌드
 
@@ -79,9 +79,9 @@ Xcode와 [XcodeGen](https://github.com/yonaskolb/XcodeGen)이 필요합니다:
 
 ### Windows
 
-Rust stable, Node.js, `@tauri-apps/cli@2`가 필요합니다:
+.NET 10 SDK와 Visual Studio C++ 빌드 도구가 필요합니다:
 
-```bash
-./scripts/sync-windows-web.sh
-cd windows && tauri build
+```powershell
+.\scripts\build-windows.ps1            # 설치 파일과 포터블 zip을 dist/에 생성
+.\scripts\build-windows.ps1 -Install   # 현재 사용자에게 설치까지 진행
 ```

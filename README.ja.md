@@ -10,7 +10,7 @@ Zhiyue は、ローカルの Markdown ドキュメントを快適に読むこと
 
 ## 主な機能
 
-- **ネイティブ＆超軽量**：macOS は純粋な SwiftUI + WebKit（約 2.5 MB）、Windows は Tauri v2 + WebView2（インストーラー約 2.2 MB）。高速起動・完全オフライン動作
+- **ネイティブ＆超軽量**：macOS は純粋な SwiftUI + WebKit（約 2.5 MB）、Windows は WinUI 3 + WebView2（インストーラー約 18 MB）。高速起動・完全オフライン動作
 - **Finder クイックルック対応（macOS）**：`ZhiyueQuickLook` 拡張を内蔵。Finder で `.md` ファイルを選んでスペースキーを押すだけで、整形＆ハイライト済みプレビューを瞬時に表示
 - **5 種類の Typora 風テーマ**：**GitHub（自動ライト/ダーク）**、**GitHub Light**、**Night**、**Newsprint**、**Vue**。ウィンドウタイトルバーと自然に調和
 - **オフライン Highlight.js シンタックスハイライト**：35 以上の言語をオフライン内蔵。言語ラベル表示＆ワンクリックコピーに対応
@@ -38,17 +38,17 @@ brew install --cask zhiyue
 
 - **macOS (Apple Silicon)**：`Zhiyue-<version>-arm64.dmg`
 - **macOS (Intel)**：`Zhiyue-<version>-x86_64.dmg`
-- **Windows インストーラー**（`.md` 関連付け自動登録・管理者権限不要）：`Zhiyue_<version>_x64-setup.exe` または `.msi`
-- **Windows ポータブル版**（インストール不要の単一 EXE）：`Zhiyue-portable-x64.exe`
+- **Windows インストーラー**（`.md` の「プログラムから開く」に追加・管理者権限不要）：`Zhiyue_<version>_x64-setup.exe`
+- **Windows ポータブル版**（展開して `Zhiyue.exe` を実行）：`Zhiyue_<version>_x64-portable.zip`
 
 ## ショートカット
 
 | 操作 | macOS | Windows |
 | :--- | :--- | :--- |
 | Markdown ファイルを開く | `⌘O` | `Ctrl+O` |
-| 新規 Markdown ファイル（編集モード） | `⌘N` | — |
-| 編集モードの切替 | `⌘E` | — |
-| 保存 / 別名で保存 | `⌘S` / `⇧⌘S` | — |
+| 新規 Markdown ファイル（編集モード） | `⌘N` | `Ctrl+N` |
+| 編集モードの切替 | `⌘E` | `Ctrl+E` |
+| 保存 / 別名で保存 | `⌘S` / `⇧⌘S` | `Ctrl+S` / `Ctrl+Shift+S` |
 | アウトライン（TOC）切替 | `⇧⌘O` | `Ctrl+Shift+O` |
 | ドキュメント内検索 / 次 / 前 | `⌘F` / `⌘G` / `⇧⌘G` | `Ctrl+F` / `F3` / `Shift+F3` |
 | Front Matter 表示切替 | `⇧⌘M` | `Ctrl+Shift+M` |
@@ -62,8 +62,8 @@ brew install --cask zhiyue
 
 - `shared/web/`：macOS と Windows で 100% 共有されるオフライン描画エンジン（`markdown-it`、`Highlight.js`、`themes.css`、`renderer.js`）
 - `Zhiyue/` & `ZhiyueQuickLook/`：ネイティブ macOS SwiftUI アプリ＆Finder Quick Look 拡張
-- `windows/`：Tauri v2（Rust + WebView2）ベースの軽量 Windows アプリ
-- `.github/workflows/build-windows.yml`：GitHub Actions による Windows NSIS / MSI / ポータブル EXE 自動ビルド
+- `windows/`：ネイティブ Windows アプリ（WinUI 3 / C#、ネイティブコードにコンパイル）。本文は WebView2 で描画
+- `.github/workflows/build-windows.yml`：GitHub Actions による Windows インストーラー / ポータブル zip 自動ビルド
 
 ## ソースからビルド
 
@@ -79,9 +79,9 @@ Xcode と [XcodeGen](https://github.com/yonaskolb/XcodeGen) が必要です：
 
 ### Windows
 
-Rust stable、Node.js、`@tauri-apps/cli@2` が必要です：
+.NET 10 SDK と Visual Studio C++ ビルドツールが必要です：
 
-```bash
-./scripts/sync-windows-web.sh
-cd windows && tauri build
+```powershell
+.\scripts\build-windows.ps1            # インストーラーとポータブル zip を dist/ に作成
+.\scripts\build-windows.ps1 -Install   # 現在のユーザーへのインストールも実行
 ```
