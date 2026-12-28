@@ -1,13 +1,13 @@
 ---
 title: Zhiyue Showcase
-version: 0.3.1
+version: 0.3.2
 license: Free & Offline
 author: Zhiyue
 ---
 
 # Welcome to Zhiyue
 
-**Zhiyue 0.3.1** — A minimal, native macOS Markdown reader inspired by Typora's typography aesthetics.
+**Zhiyue 0.3.2** — A minimal, native macOS Markdown reader inspired by Typora's typography aesthetics.
 
 Open any `.md` file from Finder, drag and drop it onto this window, or press `⌘O` to start reading immediately.
 
