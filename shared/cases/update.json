@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "version_cases": [
+    {
+      "name": "patch_upgrade",
+      "current": "0.2.3",
+      "latest": "0.2.4",
+      "expected_update": true
+    },
+    {
+      "name": "minor_upgrade",
+      "current": "0.2.9",
+      "latest": "0.3.0",
+      "expected_update": true
+    },
+    {
+      "name": "numeric_not_lexicographic",
+      "current": "0.2.9",
+      "latest": "0.2.10",
+      "expected_update": true
+    },
+    {
+      "name": "v_prefix_stripped",
+      "current": "v0.2.3",
+      "latest": "V0.2.4",
+      "expected_update": true
+    },
+    {
+      "name": "same_version_no_update",
+      "current": "0.2.3",
+      "latest": "0.2.3",
+      "expected_update": false
+    },
+    {
+      "name": "trailing_zero_equivalent",
+      "current": "0.2",
+      "latest": "0.2.0",
+      "expected_update": false
+    },
+    {
+      "name": "downgrade_no_update",
+      "current": "0.3.0",
+      "latest": "0.2.9",
+      "expected_update": false
+    },
+    {
+      "name": "prerelease_to_release",
+      "current": "0.3.0-beta.1",
+      "latest": "0.3.0",
+      "expected_update": true
+    },
+    {
+      "name": "release_to_prerelease_no_update",
+      "current": "0.3.0",
+      "latest": "0.3.0-rc.1",
+      "expected_update": false
+    },
+    {
+      "name": "prerelease_numeric_upgrade",
+      "current": "0.3.0-beta.2",
+      "latest": "0.3.0-beta.10",
+      "expected_update": true
+    },
+    {
+      "name": "build_metadata_ignored",
+      "current": "0.2.3+11",
+      "latest": "0.2.3+12",
+      "expected_update": false
+    }
+  ],
+  "url_cases": [
+    {
+      "name": "allowed_manifest_darwin_arm64",
+      "url": "https://zaiyinwen.com/updates/zhiyue/darwin-arm64.json",
+      "is_asset": false,
+      "expected_allowed": true
+    },
+    {
+      "name": "allowed_asset_macos_arm64_dmg",
+      "url": "https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg",
+      "is_asset": true,
+      "expected_allowed": true
+    },
+    {
+      "name": "allowed_asset_macos_x86_64_dmg",
+      "url": "https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-x86_64.dmg",
+      "is_asset": true,
+      "expected_allowed": true
+    },
+    {
+      "name": "allowed_asset_windows_exe",
+      "url": "https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-windows-x64-setup.exe",
+      "is_asset": true,
+      "expected_allowed": true
+    },
+    {
+      "name": "reject_http_scheme",
+      "url": "http://zaiyinwen.com/updates/zhiyue/darwin-arm64.json",
+      "is_asset": false,
+      "expected_allowed": false
+    },
+    {
+      "name": "reject_subdomain",
+      "url": "https://sub.zaiyinwen.com/updates/zhiyue/darwin-arm64.json",
+      "is_asset": false,
+      "expected_allowed": false
+    },
+    {
+      "name": "reject_spoofed_host",
+      "url": "https://zaiyinwen.com.evil.com/updates/zhiyue/darwin-arm64.json",
+      "is_asset": false,
+      "expected_allowed": false
+    },
+    {
+      "name": "reject_external_host_asset",
+      "url": "https://github.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg",
+      "is_asset": true,
+      "expected_allowed": false
+    },
+    {
+      "name": "reject_asset_directory_itself",
+      "url": "https://zaiyinwen.com/updates/zhiyue/",
+      "is_asset": true,
+      "expected_allowed": false
+    },
+    {
+      "name": "reject_asset_wrong_prefix",
+      "url": "https://zaiyinwen.com/download/haiyin-update/zhiyue-0.2.4-macos-arm64.dmg",
+      "is_asset": true,
+      "expected_allowed": false
+    },
+    {
+      "name": "reject_asset_path_traversal",
+      "url": "https://zaiyinwen.com/updates/zhiyue/../secret.dmg",
+      "is_asset": true,
+      "expected_allowed": false
+    },
+    {
+      "name": "reject_asset_encoded_path_traversal",
+      "url": "https://zaiyinwen.com/updates/zhiyue/%2e%2e/secret.dmg",
+      "is_asset": true,
+      "expected_allowed": false
+    }
+  ],
+  "manifest_cases": [
+    {
+      "name": "valid_macos_arm64_manifest",
+      "input": "{\"version\": \"0.2.4\", \"build\": 12, \"notes\": \"支持在线检查与一键更新\", \"pub_date\": \"2026-12-28T04:00:00.000Z\", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\", \"size\": 4200000, \"download_page\": \"https://zaiyinwen.com/apps/zhiyue/\"}",
+      "expected_valid": true,
+      "expected_version": "0.2.4"
+    },
+    {
+      "name": "valid_windows_manifest_with_v_prefix",
+      "input": "{\"version\": \"v0.2.4\", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-windows-x64-setup.exe\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
+      "expected_valid": true,
+      "expected_version": "0.2.4"
+    },
+    {
+      "name": "invalid_uppercase_sha256",
+      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\"}",
+      "expected_valid": false,
+      "expected_version": null
+    },
+    {
+      "name": "invalid_short_sha256",
+      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"deadbeef\"}",
+      "expected_valid": false,
+      "expected_version": null
+    },
+    {
+      "name": "invalid_external_url",
+      "input": "{\"version\": \"0.2.4\", \"url\": \"https://evil.example.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
+      "expected_valid": false,
+      "expected_version": null
+    },
+    {
+      "name": "invalid_wrong_path_prefix",
+      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.com/other/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
+      "expected_valid": false,
+      "expected_version": null
+    },
+    {
+      "name": "invalid_empty_version",
+      "input": "{\"version\": \"   \", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
+      "expected_valid": false,
+      "expected_version": null
+    },
+    {
+      "name": "invalid_malformed_json",
+      "input": "{not-json",
+      "expected_valid": false,
+      "expected_version": null
+    }
+  ]
+}

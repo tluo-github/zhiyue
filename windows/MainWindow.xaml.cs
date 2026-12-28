@@ -43,7 +43,7 @@ public sealed partial class MainWindow : Window
     private L10n L => Preferences.L10n;
     public string? FilePath { get; private set; }
     public bool HasDocument => _kind != DocumentKind.None;
-    private bool IsDirty => _text != _savedText;
+    internal bool IsDirty => _text != _savedText;
     /// The sample and files we could not decode exactly are read-only.
     private bool IsEditable => _kind is DocumentKind.File or DocumentKind.Untitled && _format is not null;
     private string DocumentName => _kind switch
@@ -78,6 +78,7 @@ public sealed partial class MainWindow : Window
         ConnectControls();
 
         Preferences.Changed += OnPreferencesChanged;
+        AppUpdater.StateChanged += OnUpdaterStateChanged;
         Root.ActualThemeChanged += (_, _) => ApplyTheme();
         AppTitleBar.Loaded += (_, _) => UpdateChrome(); // Loading it resets the window title.
         Root.Loaded += (_, _) => FocusContent(); // Controls cannot take focus before this.
@@ -85,6 +86,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             Preferences.Changed -= OnPreferencesChanged;
+            AppUpdater.StateChanged -= OnUpdaterStateChanged;
             _watcher?.Dispose();
             _renderTimer.Stop();
             _reloadTimer.Stop();
@@ -94,6 +96,7 @@ public sealed partial class MainWindow : Window
         ApplyTheme();
         UpdateTexts();
         UpdateChrome();
+        UpdateUpdateBanner();
         _ = StartViewAsync();
     }
 
@@ -445,6 +448,158 @@ public sealed partial class MainWindow : Window
         return ShowDialogAsync(new ContentDialog { Content = panel, CloseButtonText = L.Ok });
     }
 
+    // MARK: Online Update
+
+    private void OnUpdaterStateChanged() => DispatcherQueue.TryEnqueue(() =>
+    {
+        UpdateUpdateBanner();
+        BuildMenus();
+    });
+
+    private void UpdateUpdateBanner()
+    {
+        if (AppUpdater.ActiveStage is { } stage)
+        {
+            UpdateBanner.Visibility = Visibility.Visible;
+            UpdateBannerActions.Visibility = Visibility.Collapsed;
+            UpdateProgressBar.Visibility = Visibility.Visible;
+            if (stage == UpdateProgressStage.Downloading)
+            {
+                if (AppUpdater.DownloadPercent is int pct)
+                {
+                    UpdateProgressBar.IsIndeterminate = false;
+                    UpdateProgressBar.Value = pct;
+                }
+                else
+                {
+                    UpdateProgressBar.IsIndeterminate = true;
+                }
+                UpdateBannerText.Text = L.UpdateDownloading(AppUpdater.DownloadPercent);
+            }
+            else if (stage == UpdateProgressStage.Verifying)
+            {
+                UpdateProgressBar.IsIndeterminate = true;
+                UpdateBannerText.Text = L.UpdateVerifying;
+            }
+            else
+            {
+                UpdateProgressBar.IsIndeterminate = true;
+                UpdateBannerText.Text = L.UpdateLaunching;
+            }
+            return;
+        }
+
+        if (AppUpdater.AvailableUpdate is { } manifest)
+        {
+            UpdateBanner.Visibility = Visibility.Visible;
+            UpdateProgressBar.Visibility = Visibility.Collapsed;
+            UpdateBannerActions.Visibility = Visibility.Visible;
+            UpdateBannerText.Text = L.UpdateBanner(AppUpdater.NormalizedVersion(manifest.Version));
+            UpdateNowButton.Content = L.UpdateNow;
+            UpdateLaterButton.Content = L.UpdateLater;
+            return;
+        }
+
+        UpdateBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        if (AppUpdater.IsBusy) return;
+        try
+        {
+            var (hasUpdate, manifest) = await AppUpdater.CheckManuallyAsync();
+            if (hasUpdate)
+            {
+                await PromptUpdateAsync(manifest);
+            }
+            else
+            {
+                var current = AppUpdater.CurrentVersion;
+                await ShowDialogAsync(new ContentDialog
+                {
+                    Title = L.UpdateUpToDateTitle(current),
+                    Content = L.UpdateUpToDateMessage(AppUpdater.NormalizedVersion(manifest.Version)),
+                    CloseButtonText = L.Ok,
+                });
+            }
+        }
+        catch (UpdateException e)
+        {
+            await ShowUpdateErrorAsync(L.UpdateCheckFailedTitle, L.UpdateErrorMessage(e.Kind, e.Detail), null);
+        }
+        catch (Exception e)
+        {
+            await ShowUpdateErrorAsync(L.UpdateCheckFailedTitle, e.Message, null);
+        }
+    }
+
+    private async Task PromptUpdateAsync(UpdateManifest manifest)
+    {
+        var current = AppUpdater.CurrentVersion;
+        var latest = AppUpdater.NormalizedVersion(manifest.Version);
+        var notes = AppUpdater.TruncatedReleaseNotes(manifest.Notes, L.UpdateNoNotes);
+        var result = await ShowDialogAsync(new ContentDialog
+        {
+            Title = L.UpdateAvailableTitle(latest),
+            Content = new ScrollViewer
+            {
+                MaxHeight = 260,
+                Content = new TextBlock
+                {
+                    Text = L.UpdateAvailableMessage(current, latest, notes),
+                    TextWrapping = TextWrapping.Wrap,
+                },
+            },
+            PrimaryButtonText = L.UpdateDownloadInstall,
+            CloseButtonText = L.UpdateLater,
+            DefaultButton = ContentDialogButton.Primary,
+        });
+        if (result == ContentDialogResult.Primary)
+            await DownloadAndInstallAsync(manifest);
+    }
+
+    private async Task DownloadAndInstallAsync(UpdateManifest manifest)
+    {
+        if (App.Current.HasUnsavedDocuments)
+        {
+            await ShowErrorAsync(L.UpdateFailedTitle, L.UpdateUnsavedError);
+            return;
+        }
+        try
+        {
+            await AppUpdater.DownloadAndLaunchInstallerAsync(manifest);
+            App.Current.Exit();
+        }
+        catch (UpdateException e)
+        {
+            await ShowUpdateErrorAsync(L.UpdateFailedTitle, L.UpdateErrorMessage(e.Kind, e.Detail), manifest);
+        }
+        catch (Exception e)
+        {
+            await ShowUpdateErrorAsync(L.UpdateFailedTitle, e.Message, manifest);
+        }
+    }
+
+    private async Task ShowUpdateErrorAsync(string title, string message, UpdateManifest? manifest)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = title,
+            Content = message,
+            CloseButtonText = L.Ok,
+        };
+        if (manifest is not null)
+        {
+            dialog.SecondaryButtonText = L.OpenDownloadPage;
+        }
+        var result = await ShowDialogAsync(dialog);
+        if (result == ContentDialogResult.Secondary)
+        {
+            _ = Launcher.LaunchUriAsync(AppUpdater.SafeDownloadPageUri(manifest));
+        }
+    }
+
     // MARK: Find and outline
 
     private void OpenFind()
@@ -535,6 +690,11 @@ public sealed partial class MainWindow : Window
         OutlineButton.Click += (_, _) => ToggleOutline();
         EditButton.Click += (_, _) => SetEditing(!_isEditing);
         FindButton.Click += (_, _) => OpenFind();
+        UpdateNowButton.Click += (_, _) =>
+        {
+            if (AppUpdater.AvailableUpdate is { } m && !AppUpdater.IsBusy) Run(PromptUpdateAsync(m));
+        };
+        UpdateLaterButton.Click += (_, _) => AppUpdater.DismissAvailableBanner();
         OutlineList.ItemClick += (_, e) => _view.ScrollToHeading((string)((FrameworkElement)e.ClickedItem).Tag);
 
         FindBox.TextChanged += (_, _) => _view.Find(FindBox.Text);
@@ -680,6 +840,7 @@ public sealed partial class MainWindow : Window
         Label(FindNextButton, $"{L.FindNext} (F3)");
         Label(FindCloseButton, $"{L.CloseFind} (Esc)");
         UpdateStats();
+        UpdateUpdateBanner();
     }
 
     private static void Label(FrameworkElement control, string text)
@@ -710,12 +871,12 @@ public sealed partial class MainWindow : Window
 
     // MARK: Menus
 
-    private (DocumentKind, bool, bool, string)? _menuState;
+    private (DocumentKind, bool, bool, bool, string)? _menuState;
 
     private void BuildMenus()
     {
         var p = Preferences.Current;
-        var state = (_kind, IsEditable, _isEditing, $"{L.Locale}|{p.Language}|{p.Theme}|{p.PageWidth}|{p.ShowFrontMatter}");
+        var state = (_kind, IsEditable, _isEditing, AppUpdater.IsBusy, $"{L.Locale}|{p.Language}|{p.Theme}|{p.PageWidth}|{p.ShowFrontMatter}");
         if (_menuState == state) return; // Typing changes the title only.
         _menuState = state;
 
@@ -744,10 +905,14 @@ public sealed partial class MainWindow : Window
             Item(L.FindPrevious, "Shift+F3", _view.FindPrevious, HasDocument));
         AddMenu(L.ViewMenu,
             [Item(L.ToggleOutline, "Ctrl+Shift+O", ToggleOutline, HasDocument), new MenuFlyoutSeparator(), .. AppearanceItems()]);
-        AddMenu(L.HelpMenu, Item(L.About, null, () => Run(ShowAboutAsync())));
+        AddMenu(L.HelpMenu,
+            Item(L.About, null, () => Run(ShowAboutAsync())),
+            Item(AppUpdater.IsBusy ? L.CheckingOrUpdating : L.CheckForUpdates, null, () => Run(CheckForUpdatesAsync()), !AppUpdater.IsBusy));
 
         AppearanceFlyout.Items.Clear();
         foreach (var item in AppearanceItems()) AppearanceFlyout.Items.Add(item);
+        AppearanceFlyout.Items.Add(new MenuFlyoutSeparator());
+        AppearanceFlyout.Items.Add(Item(AppUpdater.IsBusy ? L.CheckingOrUpdating : L.CheckForUpdates, null, () => Run(CheckForUpdatesAsync()), !AppUpdater.IsBusy));
     }
 
     private IEnumerable<MenuFlyoutItemBase> AppearanceItems()

@@ -74,6 +74,15 @@ internal static partial class SingleInstance
         }
     }
 
+    /// Releases the installer/single-instance mutexes right before launching the setup executable.
+    public static void ReleaseForUpdate()
+    {
+        try { _runningMutex?.Dispose(); } catch { }
+        _runningMutex = null;
+        try { _mutex?.Dispose(); } catch { }
+        _mutex = null;
+    }
+
     public static void Listen(Action<LaunchRequest> onRequest) => Task.Run(async () =>
     {
         while (true)

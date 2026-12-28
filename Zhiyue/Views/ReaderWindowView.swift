@@ -138,6 +138,7 @@ struct ReaderWindowView: View {
     @State private var windowRef = WindowReference()
 
     @ObservedObject private var preferences = ReaderPreferences.shared
+    @ObservedObject private var updater = AppUpdater.shared
     private let router = AppRouter.shared
 
     private var l10n: L10n { preferences.l10n }
@@ -149,8 +150,11 @@ struct ReaderWindowView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            HStack(spacing: 0) {
+        VStack(spacing: 0) {
+            updateBanner
+
+            ZStack(alignment: .topTrailing) {
+                HStack(spacing: 0) {
                 if showSidebar && document.hasDocument {
                     TOCSidebarView(
                         headings: document.headings,
@@ -235,6 +239,7 @@ struct ReaderWindowView: View {
                     .padding(14)
                     .allowsHitTesting(false)
             }
+        }
         }
         .background(preferences.theme.windowBackground)
         .background(WindowChromeSync(
@@ -338,6 +343,13 @@ struct ReaderWindowView: View {
                     Button("\(l10n.zoomIn) (⌘+)") { preferences.zoomIn() }
                     Button("\(l10n.zoomOut) (⌘-)") { preferences.zoomOut() }
                     Button("\(l10n.actualSize) (⌘0)") { preferences.resetZoom() }
+
+                    Divider()
+
+                    Button(updater.isBusy ? l10n.checkingOrUpdatingMenu : l10n.checkForUpdatesMenu) {
+                        Task { await updater.checkManually() }
+                    }
+                    .disabled(updater.isBusy)
                 } label: {
                     Image(systemName: "textformat.size")
                 }
@@ -424,6 +436,57 @@ struct ReaderWindowView: View {
             Button(l10n.okButton, role: .cancel) {}
         } message: {
             Text(document.errorMessage ?? "")
+        }
+    }
+
+    @ViewBuilder
+    private var updateBanner: some View {
+        if updater.isInstalling {
+            HStack(spacing: 10) {
+                if let progress = updater.progressFraction {
+                    ProgressView(value: progress, total: 1.0)
+                        .progressViewStyle(.linear)
+                        .frame(width: 120)
+                } else {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+                Text(updater.statusText(using: l10n) ?? "")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer()
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(Color.accentColor.opacity(0.08))
+            Divider()
+        } else if let manifest = updater.availableUpdate {
+            let latest = AppUpdateCore.normalizedVersion(manifest.version)
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.accentColor)
+                Text(l10n.updateAvailableBanner(latest))
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.primary)
+                Spacer()
+                Button(l10n.updateNowButton) {
+                    updater.promptAvailableUpdate()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                Button(l10n.updateLaterButton) {
+                    updater.dismissAvailableBanner()
+                }
+                .buttonStyle(.borderless)
+                .controlSize(.small)
+                .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(Color.accentColor.opacity(0.08))
+            Divider()
         }
     }
 

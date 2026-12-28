@@ -166,4 +166,118 @@ internal sealed class L10n(string choice)
         "zh-TW" => "海印家族：海印 · 微信流 · 知量 · 指月 · 總持（籌備中）",
         _ => null,
     };
+
+    // Online Update
+    public string CheckForUpdates => T("Check for Updates…", "检查更新…", "檢查更新…", "アップデートを確認…", "업데이트 확인…");
+    public string CheckingOrUpdating => T("Checking or Updating…", "正在检查或更新…", "正在檢查或更新…", "確認または更新中…", "확인 또는 업데이트 중…");
+    public string UpdateChecking => T("Checking for updates…", "正在检查更新…", "正在檢查更新…", "アップデートを確認中…", "업데이트 확인 중…");
+    public string UpdateDownloading(int? percent) => percent is int p
+        ? T($"Downloading update {p}%", $"正在下载新版安装包 {p}%", $"正在下載新版安裝包 {p}%", $"ダウンロード中 {p}%", $"다운로드 중 {p}%")
+        : T("Downloading update…", "正在下载新版安装包…", "正在下載新版安裝包…", "ダウンロード中…", "다운로드 중…");
+    public string UpdateVerifying => T("Verifying package SHA-256…", "正在校验安装包完整性…", "正在校驗安裝包完整性…", "SHA-256 を検証中…", "패키지 무결성 확인 중…");
+    public string UpdateLaunching => T("Launching installer…", "正在启动安装程序…", "正在啟動安裝程式…", "インストーラーを起動中…", "설치 프로그램 실행 중…");
+    public string UpdateBanner(string version) => T(
+        $"Zhiyue v{version} is available",
+        $"发现指月新版本 v{version}",
+        $"發現指月新版本 v{version}",
+        $"Zhiyue v{version} が利用可能です",
+        $"Zhiyue v{version} 업데이트가 있습니다");
+    public string UpdateNow => T("Update Now", "立即更新", "立即更新", "今すぐ更新", "지금 업데이트");
+    public string UpdateLater => T("Later", "稍后", "稍後", "あとで", "나중에");
+    public string UpdateDownloadInstall => T("Download & Install", "下载并安装", "下載並安裝", "ダウンロードしてインストール", "다운로드 및 설치");
+    public string OpenDownloadPage => T("Open Download Page", "打开下载页", "開啟下載頁", "ダウンロードページを開く", "다운로드 페이지 열기");
+    public string UpdateNoNotes => T(
+        "No release notes were provided for this version.",
+        "本次发布未提供更新说明。",
+        "本次發佈未提供更新說明。",
+        "このバージョンのリリースノートはありません。",
+        "이 버전에 대한 릴리스 노트가 없습니다.");
+    public string UpdateAvailableTitle(string version) => T(
+        $"Zhiyue v{version} Available",
+        $"发现指月新版本 v{version}",
+        $"發現指月新版本 v{version}",
+        $"Zhiyue v{version} が利用可能です",
+        $"Zhiyue v{version} 새 버전 발견");
+    public string UpdateAvailableMessage(string current, string latest, string notes) => T(
+        $"Current: v{current} → Latest: v{latest}\n\n{notes}\n\nZhiyue will close so the installer can update it.",
+        $"当前版本：v{current} → 最新版本：v{latest}\n\n{notes}\n\n安装程序启动后指月将自动退出以完成更新。",
+        $"目前版本：v{current} → 最新版本：v{latest}\n\n{notes}\n\n安裝程式啟動後指月將自動結束以完成更新。",
+        $"現在: v{current} → 最新: v{latest}\n\n{notes}\n\nインストーラー実行のため、Zhiyue は終了します。",
+        $"현재: v{current} → 최신: v{latest}\n\n{notes}\n\n설치를 완료하기 위해 Zhiyue가 종료됩니다.");
+    public string UpdateUpToDateTitle(string version) => T(
+        $"You’re Up to Date (v{version})",
+        $"已是最新版 v{version}",
+        $"已是最新版 v{version}",
+        $"最新バージョンです (v{version})",
+        $"최신 버전입니다 (v{version})");
+    public string UpdateUpToDateMessage(string version) => T(
+        $"Zhiyue v{version} is currently the newest version available.",
+        $"当前安装的指月已是最新版本（v{version}）。",
+        $"目前安裝的指月已是最新版本（v{version}）。",
+        $"現在インストールされている Zhiyue（v{version}）は最新です。",
+        $"현재 설치된 Zhiyue(v{version})는 최신 버전입니다.");
+    public string UpdateCheckFailedTitle => T("Update Check Failed", "检查更新失败", "檢查更新失敗", "アップデート確認に失敗", "업데이트 확인 실패");
+    public string UpdateFailedTitle => T("Update Failed", "更新失败", "更新失敗", "アップデートに失敗しました", "업데이트 실패");
+    public string UpdateUnsavedError => T(
+        "You have unsaved documents. Please save them first, then click Update again.",
+        "当前有未保存的文档，请先保存后再点击更新。",
+        "目前有未儲存的文件，請先儲存後再點擊更新。",
+        "未保存のドキュメントがあります。先に保存してから再度更新してください。",
+        "저장되지 않은 문서가 있습니다. 먼저 저장한 뒤 다시 업데이트해 주세요.");
+    public string UpdateErrorMessage(UpdateErrorKind kind, string detail) => kind switch
+    {
+        UpdateErrorKind.DisallowedHost => T(
+            $"Blocked non-zaiyinwen.com host: {detail}",
+            $"已拦截非在音闻官网（zaiyinwen.com）域名请求：{detail}",
+            $"已攔截非在音聞官網（zaiyinwen.com）網域請求：{detail}",
+            $"zaiyinwen.com 以外のドメインへのリクエストをブロックしました: {detail}",
+            $"zaiyinwen.com 이외의 도메인 요청을 차단했습니다: {detail}"),
+        UpdateErrorKind.TimedOut => T(
+            "Connection to zaiyinwen.com timed out. Please try again later.",
+            "直连在音闻官网（zaiyinwen.com）超时，请稍后再试。",
+            "直連在音聞官網（zaiyinwen.com）逾時，請稍後再試。",
+            "zaiyinwen.com への接続がタイムアウトしました。",
+            "zaiyinwen.com 연결 시간이 초과되었습니다."),
+        UpdateErrorKind.ManifestNotFound => T(
+            "No Windows update manifest is published on zaiyinwen.com yet.",
+            "在音闻官网暂未发布 Windows 平台的更新清单。",
+            "在音聞官網暫未發佈 Windows 平台的更新清單。",
+            "zaiyinwen.com に Windows 向けの更新マニフェストがまだ公開されていません。",
+            "zaiyinwen.com에 Windows 업데이트 매니페스트가 아직 게시되지 않았습니다."),
+        UpdateErrorKind.AssetNotFound => T(
+            "Update installer not found on zaiyinwen.com.",
+            "在音闻官网找不到对应版本的更新安装包。",
+            "在音聞官網找不到對應版本的更新安裝包。",
+            "zaiyinwen.com に更新インストーラーが見つかりません。",
+            "zaiyinwen.com에서 업데이트 설치 파일을 찾을 수 없습니다."),
+        UpdateErrorKind.HttpStatus => T(
+            $"Server returned an unexpected status (HTTP {detail}).",
+            $"在音闻官网返回异常状态（HTTP {detail}）。",
+            $"在音聞官網回傳異常狀態（HTTP {detail}）。",
+            $"サーバーから予期しない応答が返されました（HTTP {detail}）。",
+            $"서버에서 예기치 않은 상태(HTTP {detail})를 반환했습니다."),
+        UpdateErrorKind.InvalidManifest => T(
+            $"Update manifest validation failed: {detail}",
+            $"更新清单校验未通过：{detail}",
+            $"更新清單校驗未通過：{detail}",
+            $"更新マニフェストの検証に失敗しました: {detail}",
+            $"업데이트 매니페스트 검증 실패: {detail}"),
+        UpdateErrorKind.Sha256Mismatch => T(
+            "Package SHA-256 verification failed. The file may be corrupted or tampered with; update aborted.",
+            "安装包 SHA-256 校验未通过，文件可能损坏或被篡改，已中止更新。",
+            "安裝包 SHA-256 校驗未通過，檔案可能損毀或遭竄改，已中止更新。",
+            "パッケージの SHA-256 検証に失敗しました。更新を中止しました。",
+            "패키지 SHA-256 검증에 실패했습니다. 업데이트를 중단합니다."),
+        _ => string.IsNullOrEmpty(detail)
+            ? T("Unable to reach zaiyinwen.com. Please check your network connection.",
+                "无法直连在音闻官网（zaiyinwen.com），请检查网络连接。",
+                "無法直連在音聞官網（zaiyinwen.com），請檢查網路連線。",
+                "zaiyinwen.com に接続できません。ネットワーク接続を確認してください。",
+                "zaiyinwen.com에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.")
+            : T($"Unable to reach zaiyinwen.com: {detail}",
+                $"无法直连在音闻官网（zaiyinwen.com）：{detail}",
+                $"無法直連在音聞官網（zaiyinwen.com）：{detail}",
+                $"zaiyinwen.com に接続できません: {detail}",
+                $"zaiyinwen.com에 연결할 수 없습니다: {detail}"),
+    };
 }

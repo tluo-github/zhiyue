@@ -23,7 +23,10 @@ public partial class App : Application
         _dispatcher = DispatcherQueue.GetForCurrentThread();
         Handle(_initialRequest);
         SingleInstance.Listen(request => _dispatcher.TryEnqueue(() => Handle(request)));
+        AppUpdater.ScheduleLaunchCheck();
     }
+
+    public bool HasUnsavedDocuments => _windows.Any(w => w.IsDirty);
 
     private void Handle(LaunchRequest request)
     {

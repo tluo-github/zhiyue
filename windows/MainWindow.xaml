@@ -44,6 +44,7 @@
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -75,7 +76,25 @@
             </TitleBar.RightHeader>
         </TitleBar>
 
-        <Grid Grid.Row="1">
+        <Border x:Name="UpdateBanner" Grid.Row="1" Visibility="Collapsed" Padding="14,7" BorderThickness="0,0,0,1"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ProgressBar x:Name="UpdateProgressBar" Width="120" Minimum="0" Maximum="100" VerticalAlignment="Center" Visibility="Collapsed" />
+                <TextBlock x:Name="UpdateBannerText" Grid.Column="1" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <StackPanel x:Name="UpdateBannerActions" Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button x:Name="UpdateNowButton" Style="{StaticResource AccentButtonStyle}" Padding="10,4" FontSize="12" />
+                    <Button x:Name="UpdateLaterButton" Style="{StaticResource SubtleButtonStyle}" Padding="8,4" FontSize="12" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />

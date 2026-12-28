@@ -141,6 +141,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                 AboutPanel.show(languageOverride: langOverride, appearanceOverride: appearanceOverride)
             }
+        } else {
+            Task { @MainActor in
+                AppUpdater.shared.scheduleLaunchCheck()
+            }
         }
     }
 
@@ -197,6 +201,7 @@ struct ZhiyueApp: App {
 private struct ZhiyueCommands: Commands {
     @FocusedValue(\.windowActions) private var windowActions
     @ObservedObject private var preferences = ReaderPreferences.shared
+    @ObservedObject private var updater = AppUpdater.shared
     private var l10n: L10n { preferences.l10n }
 
     var body: some Commands {
@@ -204,6 +209,10 @@ private struct ZhiyueCommands: Commands {
             Button(l10n.aboutMenu) {
                 AboutPanel.show()
             }
+            Button(updater.isBusy ? l10n.checkingOrUpdatingMenu : l10n.checkForUpdatesMenu) {
+                Task { await updater.checkManually() }
+            }
+            .disabled(updater.isBusy)
         }
 
         CommandGroup(replacing: .newItem) {

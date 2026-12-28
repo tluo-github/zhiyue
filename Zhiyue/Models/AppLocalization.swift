@@ -301,4 +301,295 @@ struct L10n {
             return nil
         }
     }
+
+    // Online Update
+    var checkForUpdatesMenu: String {
+        t("Check for Updates…", "检查更新…", "檢查更新…", "アップデートを確認…", "업데이트 확인…")
+    }
+    var checkingOrUpdatingMenu: String {
+        t("Checking or Updating…", "正在检查或更新…", "正在檢查或更新…", "確認または更新中…", "확인 또는 업데이트 중…")
+    }
+    var updateCheckingStatus: String {
+        t("Checking for updates…", "正在检查更新…", "正在檢查更新…", "アップデートを確認中…", "업데이트 확인 중…")
+    }
+    func updateDownloadingStatus(percent: Int?) -> String {
+        if let percent {
+            return t(
+                "Downloading update \(percent)%",
+                "正在下载新版安装包 \(percent)%",
+                "正在下載新版安裝包 \(percent)%",
+                "アップデートをダウンロード中 \(percent)%",
+                "업데이트 다운로드 중 \(percent)%"
+            )
+        }
+        return t(
+            "Downloading update…",
+            "正在下载新版安装包…",
+            "正在下載新版安裝包…",
+            "アップデートをダウンロード中…",
+            "업데이트 다운로드 중…"
+        )
+    }
+    var updateVerifyingSHA256: String {
+        t("Verifying package integrity…", "正在校验安装包完整性…", "正在校驗安裝包完整性…", "パッケージの整合性を確認中…", "패키지 무결성 확인 중…")
+    }
+    var updateMountingDMG: String {
+        t("Mounting installer…", "正在挂载安装包…", "正在掛載安裝包…", "インストーラーをマウント中…", "설치 이미지 마운트 중…")
+    }
+    var updateVerifyingSignature: String {
+        t("Verifying code signature…", "正在校验应用签名…", "正在校驗應用程式簽章…", "コード署名を検証中…", "코드 서명 확인 중…")
+    }
+    var updateVerifyingTeamID: String {
+        t("Verifying signing team…", "正在核对签名团队 ID…", "正在核對簽章團隊 ID…", "署名チーム ID を確認中…", "서명 팀 ID 확인 중…")
+    }
+    var updateVerifyingNotarization: String {
+        t("Verifying Apple notarization…", "正在校验 Apple 公证…", "正在校驗 Apple 公證…", "Apple の公証を確認中…", "Apple 공증 확인 중…")
+    }
+    var updateStagingNewVersion: String {
+        t("Preparing new version…", "正在准备新版本…", "正在準備新版本…", "新しいバージョンを準備中…", "새 버전 준비 중…")
+    }
+    var updatePreparingRestart: String {
+        t("Replacing and restarting Zhiyue…", "正在准备替换并重启指月…", "正在準備替換並重啟指月…", "Zhiyue を更新して再起動中…", "Zhiyue 교체 및 재시작 준비 중…")
+    }
+    func updateUpToDateTitle(_ version: String) -> String {
+        t(
+            "You’re Up to Date (v\(version))",
+            "已是最新版 v\(version)",
+            "已是最新版 v\(version)",
+            "最新バージョンです (v\(version))",
+            "최신 버전입니다 (v\(version))"
+        )
+    }
+    func updateUpToDateMessage(_ version: String) -> String {
+        t(
+            "Zhiyue v\(version) is currently the newest version available.",
+            "当前安装的指月已是最新版本（v\(version)）。",
+            "目前安裝的指月已是最新版本（v\(version)）。",
+            "現在インストールされている Zhiyue（v\(version)）は最新です。",
+            "현재 설치된 Zhiyue(v\(version))는 최신 버전입니다."
+        )
+    }
+    func updateAvailableBanner(_ version: String) -> String {
+        t(
+            "Zhiyue v\(version) is available",
+            "发现指月新版本 v\(version)",
+            "發現指月新版本 v\(version)",
+            "Zhiyue v\(version) が利用可能です",
+            "Zhiyue v\(version) 업데이트가 있습니다"
+        )
+    }
+    var updateNowButton: String {
+        t("Update Now", "立即更新", "立即更新", "今すぐ更新", "지금 업데이트")
+    }
+    var updateLaterButton: String {
+        t("Later", "稍后", "稍後", "あとで", "나중에")
+    }
+    var updateDownloadAndInstallButton: String {
+        t("Download & Install", "下载并安装", "下載並安裝", "ダウンロードしてインストール", "다운로드 및 설치")
+    }
+    var updateNoNotesFallback: String {
+        t(
+            "No release notes were provided for this version.",
+            "本次发布未提供更新说明。",
+            "本次發佈未提供更新說明。",
+            "このバージョンのリリースノートはありません。",
+            "이 버전에 대한 릴리스 노트가 없습니다."
+        )
+    }
+    func updateAvailableAlertTitle(_ version: String) -> String {
+        t(
+            "Zhiyue v\(version) Available",
+            "发现指月新版本 v\(version)",
+            "發現指月新版本 v\(version)",
+            "Zhiyue v\(version) が利用可能です",
+            "Zhiyue v\(version) 새 버전 발견"
+        )
+    }
+    func updateAvailableAlertMessage(current: String, latest: String, notes: String) -> String {
+        t(
+            "Current: v\(current) → Latest: v\(latest)\n\n\(notes)\n\nZhiyue will restart briefly to complete the update.",
+            "当前版本：v\(current) → 最新版本：v\(latest)\n\n\(notes)\n\n更新过程中将短暂重启指月。",
+            "目前版本：v\(current) → 最新版本：v\(latest)\n\n\(notes)\n\n更新過程中將短暫重啟指月。",
+            "現在: v\(current) → 最新: v\(latest)\n\n\(notes)\n\n更新を完了するため、Zhiyue は一度再起動します。",
+            "현재: v\(current) → 최신: v\(latest)\n\n\(notes)\n\n업데이트를 완료하기 위해 Zhiyue가 잠시 재시작됩니다."
+        )
+    }
+    var updateCheckFailedTitle: String {
+        t("Update Check Failed", "检查更新失败", "檢查更新失敗", "アップデート確認に失敗", "업데이트 확인 실패")
+    }
+    var updateDownloadFailedTitle: String {
+        t("Unable to Download Update", "无法下载更新", "無法下載更新", "アップデートをダウンロードできません", "업데이트 다운로드 불가")
+    }
+    var updateInstallFailedTitle: String {
+        t("Update Failed", "更新失败", "更新失敗", "アップデートに失敗しました", "업데이트 실패")
+    }
+    var openDownloadPageButton: String {
+        t("Open Download Page", "打开下载页", "開啟下載頁", "ダウンロードページを開く", "다운로드 페이지 열기")
+    }
+
+    func updateErrorMessage(_ error: UpdateError) -> String {
+        switch error {
+        case .disallowedHost(let host):
+            return t(
+                "Blocked non-zaiyinwen.com domain request: \(host)",
+                "已拦截非在音闻官网（zaiyinwen.com）域名请求：\(host)",
+                "已攔截非在音聞官網（zaiyinwen.com）網域請求：\(host)",
+                "zaiyinwen.com 以外のドメインへのリクエストをブロックしました: \(host)",
+                "zaiyinwen.com 이외의 도메인 요청을 차단했습니다: \(host)"
+            )
+        case .unsupportedArchitecture(let arch):
+            return t(
+                "Online updates are not supported for architecture (\(arch)).",
+                "当前芯片架构（\(arch)）暂不支持在线更新。",
+                "目前晶片架構（\(arch)）暫不支援線上更新。",
+                "現在のアーキテクチャ（\(arch)）はオンライン更新に未対応です。",
+                "현재 아키텍처(\(arch))는 온라인 업데이트를 지원하지 않습니다."
+            )
+        case .timedOut:
+            return t(
+                "Connection to zaiyinwen.com timed out. Please try again later.",
+                "直连在音闻官网（zaiyinwen.com）超时，请稍后再试。",
+                "直連在音聞官網（zaiyinwen.com）逾時，請稍後再試。",
+                "zaiyinwen.com への接続がタイムアウトしました。しばらくしてから再度お試しください。",
+                "zaiyinwen.com 연결 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요."
+            )
+        case .networkUnavailable(let detail):
+            if detail.isEmpty {
+                return t(
+                    "Unable to reach zaiyinwen.com. Please check your network connection.",
+                    "无法直连在音闻官网（zaiyinwen.com），请检查网络连接。",
+                    "無法直連在音聞官網（zaiyinwen.com），請檢查網路連線。",
+                    "zaiyinwen.com に接続できません。ネットワーク接続を確認してください。",
+                    "zaiyinwen.com에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요."
+                )
+            }
+            return t(
+                "Unable to reach zaiyinwen.com: \(detail)",
+                "无法直连在音闻官网（zaiyinwen.com）：\(detail)",
+                "無法直連在音聞官網（zaiyinwen.com）：\(detail)",
+                "zaiyinwen.com に接続できません: \(detail)",
+                "zaiyinwen.com에 연결할 수 없습니다: \(detail)"
+            )
+        case .manifestNotFound:
+            return t(
+                "No update manifest is published for this platform on zaiyinwen.com yet.",
+                "在音闻官网暂未发布当前平台的更新清单。",
+                "在音聞官網暫未發佈目前平台的更新清單。",
+                "zaiyinwen.com にこのプラットフォーム向けの更新マニフェストがまだ公開されていません。",
+                "zaiyinwen.com에 현재 플랫폼용 업데이트 매니페스트가 아직 게시되지 않았습니다."
+            )
+        case .assetNotFound(let fileName):
+            return t(
+                "Update package not found on zaiyinwen.com: \(fileName)",
+                "在音闻官网找不到更新包 \(fileName)。",
+                "在音聞官網找不到更新包 \(fileName)。",
+                "zaiyinwen.com に更新パッケージが見つかりません: \(fileName)",
+                "zaiyinwen.com에서 업데이트 패키지를 찾을 수 없습니다: \(fileName)"
+            )
+        case .httpStatus(let code):
+            return t(
+                "Server returned an unexpected status (HTTP \(code)).",
+                "在音闻官网返回异常状态（HTTP \(code)）。",
+                "在音聞官網回傳異常狀態（HTTP \(code)）。",
+                "サーバーから予期しない応答が返されました（HTTP \(code)）。",
+                "서버에서 예기치 않은 상태(HTTP \(code))를 반환했습니다."
+            )
+        case .invalidResponse:
+            return t(
+                "Unable to parse the response from zaiyinwen.com.",
+                "无法解析在音闻官网返回的响应。",
+                "無法解析在音聞官網回傳的回應。",
+                "zaiyinwen.com からの応答を解析できません。",
+                "zaiyinwen.com의 응답을 구문 분석할 수 없습니다."
+            )
+        case .invalidManifest(let detail):
+            return t(
+                "Update manifest validation failed: \(detail)",
+                "更新清单校验未通过：\(detail)",
+                "更新清單校驗未通過：\(detail)",
+                "更新マニフェストの検証に失敗しました: \(detail)",
+                "업데이트 매니페스트 검증 실패: \(detail)"
+            )
+        case .sha256Mismatch:
+            return t(
+                "Package SHA-256 verification failed. The file may be corrupted or tampered with; update aborted.",
+                "安装包 SHA-256 校验未通过，文件可能损坏或被篡改，已中止更新。",
+                "安裝包 SHA-256 校驗未通過，檔案可能損毀或遭竄改，已中止更新。",
+                "パッケージの SHA-256 検証に失敗しました。ファイルが破損または改ざんされた可能性があるため中止しました。",
+                "패키지 SHA-256 검증에 실패했습니다. 파일이 손상되었거나 변조되었을 수 있어 업데이트를 중단합니다."
+            )
+        case .mountFailed(let detail):
+            return t(
+                "Failed to mount installer DMG: \(detail)",
+                "挂载安装包失败：\(detail)",
+                "掛載安裝包失敗：\(detail)",
+                "インストーラーのマウントに失敗しました: \(detail)",
+                "설치 이미지 마운트 실패: \(detail)"
+            )
+        case .appNotFoundInDMG:
+            return t(
+                "Zhiyue.app was not found inside the downloaded DMG. Update aborted.",
+                "安装包中未找到「Zhiyue.app」，已中止更新。",
+                "安裝包中未找到「Zhiyue.app」，已中止更新。",
+                "ダウンロードした DMG 内に Zhiyue.app が見つかりませんでした。更新を中止しました。",
+                "다운로드한 DMG에서 Zhiyue.app을 찾을 수 없어 업데이트를 중단했습니다."
+            )
+        case .codesignVerifyFailed(let detail):
+            return t(
+                "Code signature verification failed: \(detail)",
+                "应用代码签名校验未通过：\(detail)",
+                "應用程式程式碼簽章校驗未通過：\(detail)",
+                "コード署名の検証に失敗しました: \(detail)",
+                "코드 서명 검증 실패: \(detail)"
+            )
+        case .teamIDMismatch(let expected, let actual):
+            return t(
+                "Signing Team ID mismatch (expected \(expected), got \(actual ?? "none")). Update aborted.",
+                "签名团队 ID 不匹配（期望 \(expected)，实际 \(actual ?? "无")），已中止更新。",
+                "簽章團隊 ID 不相符（期望 \(expected)，實際 \(actual ?? "無")），已中止更新。",
+                "署名チーム ID が一致しません（期待: \(expected)、実際: \(actual ?? "なし")）。更新を中止しました。",
+                "서명 팀 ID가 일치하지 않습니다(예상: \(expected), 실제: \(actual ?? "없음")). 업데이트를 중단했습니다."
+            )
+        case .notarizationFailed(let detail):
+            return t(
+                "App failed Apple notarization assessment: \(detail)",
+                "应用未通过 Apple 公证检查：\(detail)",
+                "應用程式未通過 Apple 公證檢查：\(detail)",
+                "Apple の公証チェックに失敗しました: \(detail)",
+                "Apple 공증 검사에 실패했습니다: \(detail)"
+            )
+        case .copyFailed(let detail):
+            return t(
+                "Failed to copy new version to staging directory: \(detail)",
+                "复制新版本到临时目录失败：\(detail)",
+                "複製新版本至暫存目錄失敗：\(detail)",
+                "新しいバージョンの一時コピーに失敗しました: \(detail)",
+                "새 버전을 임시 디렉터리로 복사하지 못했습니다: \(detail)"
+            )
+        case .applicationsNotWritable:
+            return t(
+                "No write permission for /Applications. Please update manually.",
+                "当前账号无权写入 /Applications 目录，请手动更新。",
+                "目前帳號無權寫入 /Applications 目錄，請手動更新。",
+                "/Applications への書き込み権限がありません。手動で更新してください。",
+                "/Applications 디렉터리에 쓰기 권한이 없습니다. 수동으로 업데이트해 주세요."
+            )
+        case .unsavedDocuments:
+            return t(
+                "You have unsaved documents. Please save them first, then click Update again.",
+                "当前有未保存的文档，请先保存后再点击更新。",
+                "目前有未儲存的文件，請先儲存後再點擊更新。",
+                "未保存のドキュメントがあります。先に保存してから再度更新してください。",
+                "저장되지 않은 문서가 있습니다. 먼저 저장한 뒤 다시 업데이트해 주세요."
+            )
+        case .scriptLaunchFailed(let detail):
+            return t(
+                "Failed to launch update script: \(detail)",
+                "启动更新替换脚本失败：\(detail)",
+                "啟動更新替換腳本失敗：\(detail)",
+                "更新スクリプトの起動に失敗しました: \(detail)",
+                "업데이트 교체 스크립트 실행 실패: \(detail)"
+            )
+        }
+    }
 }
