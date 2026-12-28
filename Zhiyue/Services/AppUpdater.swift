@@ -772,7 +772,7 @@ private final class UpdateDownloadDelegate: NSObject, URLSessionDownloadDelegate
         newRequest request: URLRequest,
         completionHandler: @escaping (URLRequest?) -> Void
     ) {
-        guard let url = request.url, AppUpdateCore.isAllowedURL(url) else {
+        guard let url = request.url, AppUpdateCore.isAllowedUpdateAssetURL(url) else {
             let host = request.url?.host ?? request.url?.absoluteString ?? "unknown"
             lock.withLock { blockedHost = host }
             task.cancel()

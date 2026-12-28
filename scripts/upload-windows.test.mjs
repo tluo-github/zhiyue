@@ -6,8 +6,9 @@ import test from 'node:test';
 
 import {
   PUBLIC_DOWNLOAD_BASE_URL,
-  PUBLIC_UPDATE_BASE_URL,
+  PUBLIC_PACKAGE_BASE_URL,
   REMOTE_DOWNLOAD_DIR,
+  REMOTE_PACKAGE_DIR,
   REMOTE_UPDATE_DIR,
   computeFileSHA256,
 } from './upload-mac.mjs';
@@ -42,8 +43,8 @@ test('Windows NSIS 安装包校验与三阶段原子计划', () => {
     const artifact = verifyLocalWinArtifact({ dir, version: '0.2.4' });
     assert.equal(artifact.fixedRemotePath, `${REMOTE_DOWNLOAD_DIR}/${FIXED_WIN_NAME}`);
     assert.equal(artifact.fixedPublicUrl, `${PUBLIC_DOWNLOAD_BASE_URL}${FIXED_WIN_NAME}`);
-    assert.equal(artifact.versionedRemotePath, `${REMOTE_UPDATE_DIR}/zhiyue-0.2.4-windows-x64-setup.exe`);
-    assert.equal(artifact.versionedPublicUrl, `${PUBLIC_UPDATE_BASE_URL}zhiyue-0.2.4-windows-x64-setup.exe`);
+    assert.equal(artifact.versionedRemotePath, `${REMOTE_PACKAGE_DIR}/zhiyue-0.2.4-windows-x64-setup.exe`);
+    assert.equal(artifact.versionedPublicUrl, `${PUBLIC_PACKAGE_BASE_URL}zhiyue-0.2.4-windows-x64-setup.exe`);
     assert.equal(artifact.manifestFileName, WIN_MANIFEST_NAME);
 
     const manifestPath = join(dir, WIN_MANIFEST_NAME);
@@ -58,7 +59,7 @@ test('Windows NSIS 安装包校验与三阶段原子计划', () => {
     });
     assert.equal(plan.steps.length, 3);
     assert.equal(plan.steps[0].remotePath, `${REMOTE_DOWNLOAD_DIR}/${FIXED_WIN_NAME}`);
-    assert.equal(plan.steps[1].remotePath, `${REMOTE_UPDATE_DIR}/zhiyue-0.2.4-windows-x64-setup.exe`);
+    assert.equal(plan.steps[1].remotePath, `${REMOTE_PACKAGE_DIR}/zhiyue-0.2.4-windows-x64-setup.exe`);
     assert.equal(plan.steps[2].remotePath, `${REMOTE_UPDATE_DIR}/${WIN_MANIFEST_NAME}`);
 
     writeFileSync(exePath, 'tampered-exe');

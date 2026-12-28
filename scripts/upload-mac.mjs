@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // 指月（Zhiyue）Mac 双架构（arm64 / x86_64）在音闻官网原子上传脚本（零第三方依赖）。
 // 严格遵循 docs/update-contract.md 的三阶段原子顺序：
-//   1. 上传固定下载页文件 /srv/zaiyinwen/releases/zhiyue/zhiyue-macos-<arch>.dmg
-//      （.upload-<sha12> 临时文件 → 远端 sha256sum --check → chmod 644 → mv 原子落位）
-//   2. 上传带版本号更新包 /srv/zaiyinwen/updates/zhiyue/zhiyue-<版本>-macos-<arch>.dmg
+//   1. 固定下载页文件发到 OSS software/zhiyue/latest/zhiyue-macos-<arch>.dmg
+//   2. 带版本号更新包发到 OSS software/zhiyue/zhiyue-<版本>-macos-<arch>.dmg
 //   3. 最后原子替换 darwin-<arch>.json（清单一换，客户端即发现新版）
 //   4. 从公网校验清单内容与安装包大小
+// 安装包放 OSS（下载不走网站服务器）：先传到服务器临时目录，由服务器上的 zy-publish 核对 SHA-256、经内网发到 OSS；清单仍放网站。
+// remotePath 以 oss: 开头的是 OSS 上的位置。规范见 zaiyinwen 仓库 docs/software-distribution.md。
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -15,9 +16,11 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_HOST = 'root@47.101.149.240';
-export const REMOTE_DOWNLOAD_DIR = '/srv/zaiyinwen/releases/zhiyue';
+export const REMOTE_DOWNLOAD_DIR = 'oss:zhiyue/latest';
+export const REMOTE_PACKAGE_DIR = 'oss:zhiyue';
 export const REMOTE_UPDATE_DIR = '/srv/zaiyinwen/updates/zhiyue';
 export const PUBLIC_DOWNLOAD_BASE_URL = 'https://zaiyinwen.com/releases/zhiyue/';
+export const PUBLIC_PACKAGE_BASE_URL = 'https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/';
 export const PUBLIC_UPDATE_BASE_URL = 'https://zaiyinwen.com/updates/zhiyue/';
 export const DOWNLOAD_PAGE_URL = 'https://zaiyinwen.com/apps/zhiyue/';
 export const ALL_ARCHS = ['arm64', 'x86_64'];
@@ -206,8 +209,8 @@ export function verifyLocalMacArtifact({
     fixedRemotePath: `${REMOTE_DOWNLOAD_DIR}/${fixedFileName}`,
     fixedPublicUrl: `${PUBLIC_DOWNLOAD_BASE_URL}${fixedFileName}`,
     versionedFileName,
-    versionedRemotePath: `${REMOTE_UPDATE_DIR}/${versionedFileName}`,
-    versionedPublicUrl: `${PUBLIC_UPDATE_BASE_URL}${versionedFileName}`,
+    versionedRemotePath: `${REMOTE_PACKAGE_DIR}/${versionedFileName}`,
+    versionedPublicUrl: `${PUBLIC_PACKAGE_BASE_URL}${versionedFileName}`,
     manifestFileName,
     manifestRemotePath: `${REMOTE_UPDATE_DIR}/${manifestFileName}`,
     manifestPublicUrl: `${PUBLIC_UPDATE_BASE_URL}${manifestFileName}`,
@@ -235,9 +238,20 @@ export function buildManifest({ version, build = null, notes = '', pubDate, url,
   return manifest;
 }
 
-/** 生成原子上传单文件的远端校核与落位命令 */
+/** 临时文件位置：发 OSS 的先放服务器上传目录，清单放目标文件旁边 */
+export function buildTempPath(remotePath, sha256) {
+  const short = validateSHA256(sha256).slice(0, 12);
+  return remotePath.startsWith('oss:')
+    ? `/srv/zaiyinwen/upload/${short}-${remotePath.split('/').pop()}`
+    : `${remotePath}.upload-${short}`;
+}
+
+/** 生成单文件的远端校核与落位（或发布到 OSS）命令 */
 export function buildRemoteSwapCommand({ sha256, tempPath, remotePath }) {
   const cleanSha = validateSHA256(sha256);
+  if (remotePath.startsWith('oss:')) {
+    return `zy-publish '${tempPath}' ${cleanSha} '${remotePath.slice(4)}'`;
+  }
   return [
     `printf '%s  %s\\n' '${cleanSha}' '${tempPath}' | sha256sum --check --status`,
     `chmod 644 '${tempPath}'`,
@@ -253,7 +267,7 @@ function runRemote(host, script) {
 }
 
 export function uploadAtomicFile(host, localPath, remoteFinalPath, sha256, dryRun) {
-  const tempPath = `${remoteFinalPath}.upload-${validateSHA256(sha256).slice(0, 12)}`;
+  const tempPath = buildTempPath(remoteFinalPath, sha256);
   const swap = buildRemoteSwapCommand({ sha256, tempPath, remotePath: remoteFinalPath });
   if (dryRun) {
     console.log(`[dry-run] scp ${localPath} -> ${host}:${tempPath}`);
@@ -307,7 +321,7 @@ function printHelp() {
 
 三阶段原子上传顺序：
   1. 固定直链：${REMOTE_DOWNLOAD_DIR}/zhiyue-macos-<arch>.dmg
-  2. 版本更新包：${REMOTE_UPDATE_DIR}/zhiyue-<版本>-macos-<arch>.dmg
+  2. 版本更新包：${REMOTE_PACKAGE_DIR}/zhiyue-<版本>-macos-<arch>.dmg
   3. 平台清单：${REMOTE_UPDATE_DIR}/darwin-<arch>.json（最后原子替换）
 `);
 }
@@ -339,7 +353,7 @@ async function main(argv = process.argv.slice(2)) {
     console.log(`本地校验通过 [${item.arch}]：${item.localFileName} (${item.size} bytes, sha256=${item.sha256})`);
   }
 
-  const mkdirCmd = `mkdir -p '${REMOTE_DOWNLOAD_DIR}' '${REMOTE_UPDATE_DIR}'`;
+  const mkdirCmd = `mkdir -p '${REMOTE_UPDATE_DIR}'`;
   if (opts.dryRun) {
     console.log(`[dry-run] ssh ${host} "${mkdirCmd}"`);
   } else {

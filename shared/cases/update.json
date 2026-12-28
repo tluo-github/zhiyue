@@ -77,19 +77,19 @@
     },
     {
       "name": "allowed_asset_macos_arm64_dmg",
-      "url": "https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg",
+      "url": "https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/zhiyue-0.2.4-macos-arm64.dmg",
       "is_asset": true,
       "expected_allowed": true
     },
     {
       "name": "allowed_asset_macos_x86_64_dmg",
-      "url": "https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-x86_64.dmg",
+      "url": "https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/zhiyue-0.2.4-macos-x86_64.dmg",
       "is_asset": true,
       "expected_allowed": true
     },
     {
       "name": "allowed_asset_windows_exe",
-      "url": "https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-windows-x64-setup.exe",
+      "url": "https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/zhiyue-0.2.4-windows-x64-setup.exe",
       "is_asset": true,
       "expected_allowed": true
     },
@@ -118,26 +118,32 @@
       "expected_allowed": false
     },
     {
+      "name": "reject_asset_on_website",
+      "url": "https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg",
+      "is_asset": true,
+      "expected_allowed": false
+    },
+    {
       "name": "reject_asset_directory_itself",
-      "url": "https://zaiyinwen.com/updates/zhiyue/",
+      "url": "https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/",
       "is_asset": true,
       "expected_allowed": false
     },
     {
       "name": "reject_asset_wrong_prefix",
-      "url": "https://zaiyinwen.com/download/haiyin-update/zhiyue-0.2.4-macos-arm64.dmg",
+      "url": "https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/download/haiyin-update/zhiyue-0.2.4-macos-arm64.dmg",
       "is_asset": true,
       "expected_allowed": false
     },
     {
       "name": "reject_asset_path_traversal",
-      "url": "https://zaiyinwen.com/updates/zhiyue/../secret.dmg",
+      "url": "https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/../secret.dmg",
       "is_asset": true,
       "expected_allowed": false
     },
     {
       "name": "reject_asset_encoded_path_traversal",
-      "url": "https://zaiyinwen.com/updates/zhiyue/%2e%2e/secret.dmg",
+      "url": "https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/%2e%2e/secret.dmg",
       "is_asset": true,
       "expected_allowed": false
     }
@@ -145,25 +151,25 @@
   "manifest_cases": [
     {
       "name": "valid_macos_arm64_manifest",
-      "input": "{\"version\": \"0.2.4\", \"build\": 12, \"notes\": \"支持在线检查与一键更新\", \"pub_date\": \"2026-12-28T04:00:00.000Z\", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\", \"size\": 4200000, \"download_page\": \"https://zaiyinwen.com/apps/zhiyue/\"}",
+      "input": "{\"version\": \"0.2.4\", \"build\": 12, \"notes\": \"支持在线检查与一键更新\", \"pub_date\": \"2026-12-28T04:00:00.000Z\", \"url\": \"https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\", \"size\": 4200000, \"download_page\": \"https://zaiyinwen.com/apps/zhiyue/\"}",
       "expected_valid": true,
       "expected_version": "0.2.4"
     },
     {
       "name": "valid_windows_manifest_with_v_prefix",
-      "input": "{\"version\": \"v0.2.4\", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-windows-x64-setup.exe\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
+      "input": "{\"version\": \"v0.2.4\", \"url\": \"https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/zhiyue-0.2.4-windows-x64-setup.exe\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
       "expected_valid": true,
       "expected_version": "0.2.4"
     },
     {
       "name": "invalid_uppercase_sha256",
-      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\"}",
+      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\"}",
       "expected_valid": false,
       "expected_version": null
     },
     {
       "name": "invalid_short_sha256",
-      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"deadbeef\"}",
+      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"deadbeef\"}",
       "expected_valid": false,
       "expected_version": null
     },
@@ -175,13 +181,13 @@
     },
     {
       "name": "invalid_wrong_path_prefix",
-      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.com/other/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
+      "input": "{\"version\": \"0.2.4\", \"url\": \"https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/other/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
       "expected_valid": false,
       "expected_version": null
     },
     {
       "name": "invalid_empty_version",
-      "input": "{\"version\": \"   \", \"url\": \"https://zaiyinwen.com/updates/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
+      "input": "{\"version\": \"   \", \"url\": \"https://zaiyinwen.oss-cn-shanghai.aliyuncs.com/software/zhiyue/zhiyue-0.2.4-macos-arm64.dmg\", \"sha256\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}",
       "expected_valid": false,
       "expected_version": null
     },

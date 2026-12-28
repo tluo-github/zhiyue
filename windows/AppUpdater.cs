@@ -43,14 +43,16 @@ internal enum UpdateProgressStage
 }
 
 /// 指月（Zhiyue）Windows 原生 WinUI 3 在线更新器（100% Native AOT 安全，零反射）：
-/// - 仅允许 HTTPS 直连在音闻官网（zaiyinwen.com/updates/zhiyue/），明确禁用系统代理，重定向守卫拦截非白名单域名；
+/// - 清单仅允许 HTTPS 直连 zaiyinwen.com，更新包仅允许 OSS 的 /software/zhiyue/；明确禁用系统代理，重定向守卫逐跳照此检查；
 /// - 启动 3 秒后静默检查一次（仅发现新版时通知窗口温和提示）+ 菜单栏/外观菜单手动检查；
 /// - 流式下载 Inno Setup 安装包并实时上报进度，强校验 64 位小写 SHA-256 后释放运行互斥锁、拉起安装程序并退出旧进程。
 internal static class AppUpdater
 {
     public const string AllowedHost = "zaiyinwen.com";
     public const string UpdateBaseUrl = "https://zaiyinwen.com/updates/zhiyue/";
-    public const string UpdatePathPrefix = "/updates/zhiyue/";
+    /// <summary>更新包所在的 OSS 域名和目录（下载流量不走网站）</summary>
+    public const string PackageHost = "zaiyinwen.oss-cn-shanghai.aliyuncs.com";
+    public const string PackagePathPrefix = "/software/zhiyue/";
     public const string DownloadPageUrl = "https://zaiyinwen.com/apps/zhiyue/";
     public const string WindowsManifestUrl = UpdateBaseUrl + "windows-x86_64.json";
 
@@ -264,10 +266,11 @@ internal static class AppUpdater
 
     private static async Task<HttpResponseMessage> SendWithWhitelistRedirectsAsync(Uri startUri, bool isAsset, CancellationToken ct)
     {
+        bool IsAllowed(Uri uri) => isAsset ? IsAllowedUpdateAssetUrl(uri.AbsoluteUri) : IsAllowedUrl(uri);
         var current = startUri;
         for (var hops = 0; hops <= 5; hops++)
         {
-            if (!IsAllowedUrl(current))
+            if (!IsAllowed(current))
                 throw new UpdateException(UpdateErrorKind.DisallowedHost, current.Host);
 
             HttpResponseMessage response;
@@ -295,7 +298,7 @@ internal static class AppUpdater
             {
                 var next = loc.IsAbsoluteUri ? loc : new Uri(current, loc);
                 response.Dispose();
-                if (!IsAllowedUrl(next))
+                if (!IsAllowed(next))
                     throw new UpdateException(UpdateErrorKind.DisallowedHost, next.Host);
                 current = next;
                 continue;
@@ -307,20 +310,22 @@ internal static class AppUpdater
 
     // MARK: 纯函数校验与版本比较（与 Swift AppUpdateCore 100% 对齐）
 
-    public static bool IsAllowedUrl(Uri uri) =>
+    public static bool IsAllowedUrl(Uri uri) => IsSecureUrl(uri, AllowedHost);
+
+    private static bool IsSecureUrl(Uri uri, string host) =>
         uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase)
-        && uri.Host.Equals(AllowedHost, StringComparison.OrdinalIgnoreCase);
+        && uri.Host.Equals(host, StringComparison.OrdinalIgnoreCase);
 
     public static bool IsAllowedUpdateAssetUrl(string raw)
     {
         var lower = raw.ToLowerInvariant();
         if (lower.Contains("/../") || lower.EndsWith("/..") || lower.Contains("%2e%2e"))
             return false;
-        if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri) || !IsAllowedUrl(uri))
+        if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri) || !IsSecureUrl(uri, PackageHost))
             return false;
         var path = uri.AbsolutePath;
-        return path.StartsWith(UpdatePathPrefix, StringComparison.Ordinal)
-            && path.Length > UpdatePathPrefix.Length
+        return path.StartsWith(PackagePathPrefix, StringComparison.Ordinal)
+            && path.Length > PackagePathPrefix.Length
             && !path.EndsWith('/')
             && !path.Split('/').Contains("..");
     }
@@ -376,13 +381,13 @@ internal static class AppUpdater
     {
         if (string.IsNullOrWhiteSpace(NormalizedVersion(manifest.Version)))
             throw new UpdateException(UpdateErrorKind.InvalidManifest, "empty version");
-        if (!Uri.TryCreate(manifest.Url, UriKind.Absolute, out var uri) || !IsAllowedUrl(uri))
+        if (!Uri.TryCreate(manifest.Url, UriKind.Absolute, out var uri) || !IsSecureUrl(uri, PackageHost))
         {
             var host = Uri.TryCreate(manifest.Url, UriKind.Absolute, out var parsed) ? parsed.Host : manifest.Url;
             throw new UpdateException(UpdateErrorKind.DisallowedHost, host);
         }
         if (!IsAllowedUpdateAssetUrl(manifest.Url))
-            throw new UpdateException(UpdateErrorKind.InvalidManifest, $"asset URL must be under {UpdatePathPrefix}");
+            throw new UpdateException(UpdateErrorKind.InvalidManifest, $"asset URL must be under {PackagePathPrefix}");
         if (!IsValidSha256Hex(manifest.Sha256))
             throw new UpdateException(UpdateErrorKind.InvalidManifest, "sha256 must be 64 lowercase hex chars");
     }

@@ -120,11 +120,12 @@ enum AppUpdateCore {
     static let updateBaseURL = URL(string: "https://zaiyinwen.com/updates/zhiyue/")!
     static let downloadPageURL = URL(string: "https://zaiyinwen.com/apps/zhiyue/")!
 
-    /// 更新包允许的 URL 路径前缀
-    static let updatePathPrefix = "/updates/zhiyue/"
+    /// 更新包所在的 OSS 域名与路径前缀（下载流量不走网站；清单和下载页仍在 zaiyinwen.com）
+    static let packageHost = "zaiyinwen.oss-cn-shanghai.aliyuncs.com"
+    static let packagePathPrefix = "/software/zhiyue/"
 
-    /// 严格仅限 zaiyinwen.com 主机白名单
-    static let allowedHosts: Set<String> = ["zaiyinwen.com"]
+    /// 清单与下载页只允许访问的主机
+    static let websiteHost = "zaiyinwen.com"
 
     /// 应用包文件名与目标安装路径
     static let appBundleName = "Zhiyue.app"
@@ -160,17 +161,21 @@ enum AppUpdateCore {
         }
     }
 
-    /// 校验 URL 是否符合「仅 HTTPS 且主机严格为 zaiyinwen.com」红线
+    /// 清单、下载页地址：仅 HTTPS 且主机严格为 zaiyinwen.com
     static func isAllowedURL(_ url: URL) -> Bool {
+        isSecureURL(url, host: websiteHost)
+    }
+
+    private static func isSecureURL(_ url: URL, host allowed: String) -> Bool {
         guard url.scheme?.lowercased() == "https",
               let host = url.host?.lowercased()
         else { return false }
-        return allowedHosts.contains(host)
+        return host == allowed
     }
 
-    /// 校验更新包 URL：必须符合主机白名单，且路径位于 /updates/zhiyue/ 下、非目录、无 .. 路径穿越
+    /// 校验更新包 URL（含下载时的每一跳）：必须是 HTTPS 的 OSS 域名，且路径位于 `/software/zhiyue/` 下、非目录、无 .. 路径穿越
     static func isAllowedUpdateAssetURL(_ url: URL) -> Bool {
-        guard isAllowedURL(url) else { return false }
+        guard isSecureURL(url, host: packageHost) else { return false }
         // 原始字符串先拦 .. 与未标准化路径穿越（Foundation URL 可能折叠 ..，因此同时检查 absoluteString）
         let rawString = url.absoluteString
         if rawString.contains("/../")
@@ -181,14 +186,14 @@ enum AppUpdateCore {
             return false
         }
         let rawPath = url.path
-        guard rawPath.hasPrefix(updatePathPrefix),
-              rawPath.count > updatePathPrefix.count,
+        guard rawPath.hasPrefix(packagePathPrefix),
+              rawPath.count > packagePathPrefix.count,
               !rawPath.hasSuffix("/"),
               !url.pathComponents.contains("..")
         else { return false }
         let standardizedPath = url.standardized.path
-        return standardizedPath.hasPrefix(updatePathPrefix)
-            && standardizedPath.count > updatePathPrefix.count
+        return standardizedPath.hasPrefix(packagePathPrefix)
+            && standardizedPath.count > packagePathPrefix.count
     }
 
     /// 校验 64 位小写十六进制 SHA-256
@@ -217,11 +222,11 @@ enum AppUpdateCore {
         guard !ver.isEmpty else {
             throw UpdateError.invalidManifest("empty version")
         }
-        guard isAllowedURL(manifest.url) else {
+        guard isSecureURL(manifest.url, host: packageHost) else {
             throw UpdateError.disallowedHost(manifest.url.host ?? manifest.url.absoluteString)
         }
         guard isAllowedUpdateAssetURL(manifest.url) else {
-            throw UpdateError.invalidManifest("asset URL must be under \(updatePathPrefix)")
+            throw UpdateError.invalidManifest("asset URL must be under \(packagePathPrefix)")
         }
         guard isValidSHA256Hex(manifest.sha256) else {
             throw UpdateError.invalidManifest("sha256 must be 64 lowercase hex chars")

@@ -7,9 +7,9 @@ import test from 'node:test';
 import {
   DOWNLOAD_PAGE_URL,
   PUBLIC_DOWNLOAD_BASE_URL,
-  PUBLIC_UPDATE_BASE_URL,
+  PUBLIC_PACKAGE_BASE_URL,
   REMOTE_DOWNLOAD_DIR,
-  REMOTE_UPDATE_DIR,
+  REMOTE_PACKAGE_DIR,
   buildManifest,
   buildRemoteSwapCommand,
   computeFileSHA256,
@@ -64,8 +64,8 @@ test('校验本地双架构 DMG 与 SHA256SUMS.txt 篡改拦截', () => {
     const arm = verifyLocalMacArtifact({ dir, version: '0.2.4', arch: 'arm64' });
     assert.equal(arm.fixedRemotePath, `${REMOTE_DOWNLOAD_DIR}/zhiyue-macos-arm64.dmg`);
     assert.equal(arm.fixedPublicUrl, `${PUBLIC_DOWNLOAD_BASE_URL}zhiyue-macos-arm64.dmg`);
-    assert.equal(arm.versionedRemotePath, `${REMOTE_UPDATE_DIR}/zhiyue-0.2.4-macos-arm64.dmg`);
-    assert.equal(arm.versionedPublicUrl, `${PUBLIC_UPDATE_BASE_URL}zhiyue-0.2.4-macos-arm64.dmg`);
+    assert.equal(arm.versionedRemotePath, `${REMOTE_PACKAGE_DIR}/zhiyue-0.2.4-macos-arm64.dmg`);
+    assert.equal(arm.versionedPublicUrl, `${PUBLIC_PACKAGE_BASE_URL}zhiyue-0.2.4-macos-arm64.dmg`);
     assert.equal(arm.manifestFileName, 'darwin-arm64.json');
     assert.equal(arm.sha256, armHash);
 
@@ -87,7 +87,7 @@ test('清单构造、参数解析与远端原子落位命令', () => {
     build: 12,
     notes: '支持官网在线更新',
     pubDate: '2026-12-28T04:00:00.000Z',
-    url: `${PUBLIC_UPDATE_BASE_URL}zhiyue-0.2.4-macos-arm64.dmg`,
+    url: `${PUBLIC_PACKAGE_BASE_URL}zhiyue-0.2.4-macos-arm64.dmg`,
     sha256: sha,
     size: 4200000,
   });
@@ -105,4 +105,10 @@ test('清单构造、参数解析与远端原子落位命令', () => {
   assert.match(cmd, /sha256sum --check --status/);
   assert.match(cmd, /chmod 644/);
   assert.match(cmd, /mv -f/);
+
+  // 安装包发到 OSS，由服务器上的 zy-publish 核对
+  assert.equal(
+    buildRemoteSwapCommand({ sha256: 'a'.repeat(64), tempPath: '/srv/t', remotePath: 'oss:zhiyue/zhiyue-0.2.4-macos-arm64.dmg' }),
+    `zy-publish '/srv/t' ${'a'.repeat(64)} 'zhiyue/zhiyue-0.2.4-macos-arm64.dmg'`,
+  );
 });

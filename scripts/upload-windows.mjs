@@ -2,8 +2,8 @@
 // 指月（Zhiyue）Windows（x64 NSIS）在音闻官网原子上传脚本（零第三方依赖）。
 // 在 Mac 上运行：先从 GitHub Actions 下载 Zhiyue-Windows-x64 产物到本地目录。
 // 严格遵循 docs/update-contract.md 的三阶段原子顺序：
-//   1. 固定下载页直链：/srv/zaiyinwen/releases/zhiyue/zhiyue-windows-x64-setup.exe
-//   2. 带版本号更新包：/srv/zaiyinwen/updates/zhiyue/zhiyue-<版本>-windows-x64-setup.exe
+//   1. 固定下载页文件：OSS software/zhiyue/latest/zhiyue-windows-x64-setup.exe
+//   2. 带版本号更新包：OSS software/zhiyue/zhiyue-<版本>-windows-x64-setup.exe
 //   3. 最后原子替换平台清单：/srv/zaiyinwen/updates/zhiyue/windows-x86_64.json
 
 import { execFileSync } from 'node:child_process';
@@ -16,11 +16,14 @@ import {
   DEFAULT_HOST,
   DOWNLOAD_PAGE_URL,
   PUBLIC_DOWNLOAD_BASE_URL,
+  PUBLIC_PACKAGE_BASE_URL,
   PUBLIC_UPDATE_BASE_URL,
   REMOTE_DOWNLOAD_DIR,
+  REMOTE_PACKAGE_DIR,
   REMOTE_UPDATE_DIR,
   buildManifest,
   buildRemoteSwapCommand,
+  buildTempPath,
   computeFileSHA256,
   parseSHA256Sums,
   uploadAtomicFile,
@@ -160,8 +163,8 @@ export function verifyLocalWinArtifact({
     fixedRemotePath: `${REMOTE_DOWNLOAD_DIR}/${FIXED_WIN_NAME}`,
     fixedPublicUrl: `${PUBLIC_DOWNLOAD_BASE_URL}${FIXED_WIN_NAME}`,
     versionedFileName,
-    versionedRemotePath: `${REMOTE_UPDATE_DIR}/${versionedFileName}`,
-    versionedPublicUrl: `${PUBLIC_UPDATE_BASE_URL}${versionedFileName}`,
+    versionedRemotePath: `${REMOTE_PACKAGE_DIR}/${versionedFileName}`,
+    versionedPublicUrl: `${PUBLIC_PACKAGE_BASE_URL}${versionedFileName}`,
     manifestFileName: WIN_MANIFEST_NAME,
     manifestRemotePath: `${REMOTE_UPDATE_DIR}/${WIN_MANIFEST_NAME}`,
     manifestPublicUrl: `${PUBLIC_UPDATE_BASE_URL}${WIN_MANIFEST_NAME}`,
@@ -173,7 +176,7 @@ export function verifyLocalWinArtifact({
 /** 构造三阶段上传计划（清单永远排最后） */
 export function buildWindowsPlan({ host, artifact, manifestFile, manifestSha256 }) {
   const step = (stage, file, sha256, remotePath, publicUrl) => {
-    const tempPath = `${remotePath}.upload-${validateSHA256(sha256).slice(0, 12)}`;
+    const tempPath = buildTempPath(remotePath, sha256);
     return {
       stage,
       file,
@@ -186,7 +189,7 @@ export function buildWindowsPlan({ host, artifact, manifestFile, manifestSha256 
   };
   return {
     host: validateHost(host),
-    mkdir: `mkdir -p '${REMOTE_DOWNLOAD_DIR}' '${REMOTE_UPDATE_DIR}'`,
+    mkdir: `mkdir -p '${REMOTE_UPDATE_DIR}'`,
     steps: [
       step(1, artifact.localFile, artifact.sha256, artifact.fixedRemotePath, artifact.fixedPublicUrl),
       step(2, artifact.localFile, artifact.sha256, artifact.versionedRemotePath, artifact.versionedPublicUrl),
@@ -234,7 +237,7 @@ function printHelp() {
 
 三阶段原子上传顺序：
   1. 固定直链：${REMOTE_DOWNLOAD_DIR}/${FIXED_WIN_NAME}
-  2. 版本更新包：${REMOTE_UPDATE_DIR}/zhiyue-<版本>-windows-x64-setup.exe
+  2. 版本更新包：${REMOTE_PACKAGE_DIR}/zhiyue-<版本>-windows-x64-setup.exe
   3. 平台清单：${REMOTE_UPDATE_DIR}/${WIN_MANIFEST_NAME}（最后原子替换）
 `);
 }
